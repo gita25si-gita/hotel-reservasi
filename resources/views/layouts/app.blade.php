@@ -10,8 +10,12 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap"
+        rel="stylesheet">
 
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
@@ -30,7 +34,8 @@
 <body>
     <div class="container-xxl bg-white p-0">
         <!-- Spinner Start -->
-        <div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+        <div id="spinner"
+            class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
             <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
                 <span class="sr-only">Loading...</span>
             </div>
@@ -41,7 +46,8 @@
         <div class="container-fluid bg-dark px-0">
             <div class="row gx-0">
                 <div class="col-lg-3 bg-dark d-none d-lg-block">
-                    <a href="{{ route('home') }}" class="navbar-brand w-100 h-100 m-0 p-0 d-flex align-items-center justify-content-center">
+                    <a href="{{ route('home') }}"
+                        class="navbar-brand w-100 h-100 m-0 p-0 d-flex align-items-center justify-content-center">
                         <h1 class="m-0 text-primary text-uppercase">Archata</h1>
                     </a>
                 </div>
@@ -70,18 +76,49 @@
                         <a href="{{ route('home') }}" class="navbar-brand d-block d-lg-none">
                             <h1 class="m-0 text-primary text-uppercase">Archata</h1>
                         </a>
-                        <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                        <button type="button" class="navbar-toggler" data-bs-toggle="collapse"
+                            data-bs-target="#navbarCollapse">
                             <span class="navbar-toggler-icon"></span>
                         </button>
                         <div class="collapse navbar-collapse justify-content-between" id="navbarCollapse">
                             <div class="navbar-nav mr-auto py-0">
-                                <a href="{{ route('home') }}" class="nav-item nav-link {{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a>
-                                <a href="#tentang" class="nav-item nav-link">Tentang</a>
-                                <a href="{{ route('kamar') }}" class="nav-item nav-link {{ request()->routeIs('kamar') ? 'active' : '' }}">Kamar</a>
-                                <a href="#layanan" class="nav-item nav-link">Layanan</a>
-                                <a href="#kontak" class="nav-item nav-link">Kontak</a>
+                                <a href="{{ route('home') }}"
+                                    class="nav-item nav-link {{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a>
+                                <a href="{{ route('kamar') }}"
+                                    class="nav-item nav-link {{ request()->routeIs('kamar*') ? 'active' : '' }}">Kamar</a>
+                                <a href="{{ route('layanan') }}"
+                                    class="nav-item nav-link {{ request()->routeIs('layanan') ? 'active' : '' }}">Layanan</a>
+                                <a href="{{ route('booking.riwayat') }}"
+                                    class="nav-item nav-link {{ request()->routeIs('booking.riwayat') ? 'active' : '' }}">Riwayat</a>
+                                <a href="{{ route('reward') }}"
+                                    class="nav-item nav-link {{ request()->routeIs('reward') ? 'active' : '' }}">Reward</a>
+
+                                {{-- Menu Akun --}}
+                                <div class="nav-item dropdown">
+                                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                                        <i class="fa fa-user-circle me-1 text-primary"></i>
+                                        {{ auth()->check() ? auth()->user()->name : 'Akun' }}
+                                    </a>
+                                    <div class="dropdown-menu rounded-0 m-0">
+                                        @auth
+                                            <a href="{{ route('booking.riwayat') }}" class="dropdown-item">Riwayat Reservasi</a>
+                                            <a href="{{ route('reward') }}" class="dropdown-item">Saldo Poin Reward</a>
+                                            <div class="dropdown-divider"></div>
+                                            <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                                                @csrf
+                                                <button type="submit" class="dropdown-item text-danger">Keluar</button>
+                                            </form>
+                                        @else
+                                            <a href="{{ route('login') }}" class="dropdown-item">Masuk (Login)</a>
+                                            <a href="{{ route('login') }}" class="dropdown-item">Daftar Akun (+500 Poin)</a>
+                                        @endauth
+                                    </div>
+                                </div>
                             </div>
-                         <a href="{{ route('booking') }}" class="btn btn-primary rounded-0 py-4 px-md-5 d-none d-lg-block">Pesan Kamar<i class="fa fa-arrow-right ms-3"></i></a>
+                            <a href="{{ route('booking') }}"
+                                class="btn btn-primary rounded-0 py-4 px-md-5 d-none d-lg-block">Pesan Kamar<i
+                                    class="fa fa-arrow-right ms-3"></i></a>
+                        </div>
                     </nav>
                 </div>
             </div>
@@ -96,9 +133,12 @@
                 <div class="row g-5">
                     <div class="col-md-6 col-lg-4">
                         <div class="bg-primary rounded p-4">
-                            <a href="{{ route('home') }}"><h1 class="text-white text-uppercase mb-3">Archata</h1></a>
+                            <a href="{{ route('home') }}">
+                                <h1 class="text-white text-uppercase mb-3">Archata</h1>
+                            </a>
                             <p class="text-white mb-0">
-                                Sistem informasi reservasi kamar hotel berbasis web untuk memudahkan pemesanan dan pengelolaan kamar.
+                                Sistem informasi reservasi kamar hotel berbasis web untuk memudahkan pemesanan dan
+                                pengelolaan kamar.
                             </p>
                         </div>
                     </div>
@@ -108,25 +148,31 @@
                         <p class="mb-2"><i class="fa fa-phone-alt me-3"></i>+62 812 3456 7890</p>
                         <p class="mb-2"><i class="fa fa-envelope me-3"></i>info@archata.com</p>
                         <div class="d-flex pt-2">
-                            <a class="btn btn-outline-light btn-social" href="#"><i class="fab fa-twitter"></i></a>
-                            <a class="btn btn-outline-light btn-social" href="#"><i class="fab fa-facebook-f"></i></a>
-                            <a class="btn btn-outline-light btn-social" href="#"><i class="fab fa-youtube"></i></a>
-                            <a class="btn btn-outline-light btn-social" href="#"><i class="fab fa-instagram"></i></a>
+                            <a class="btn btn-outline-light btn-social" href="#"><i
+                                    class="fab fa-twitter"></i></a>
+                            <a class="btn btn-outline-light btn-social" href="#"><i
+                                    class="fab fa-facebook-f"></i></a>
+                            <a class="btn btn-outline-light btn-social" href="#"><i
+                                    class="fab fa-youtube"></i></a>
+                            <a class="btn btn-outline-light btn-social" href="#"><i
+                                    class="fab fa-instagram"></i></a>
                         </div>
                     </div>
                     <div class="col-lg-5 col-md-12">
                         <div class="row gy-5 g-4">
                             <div class="col-md-6">
                                 <h6 class="section-title text-start text-primary text-uppercase mb-4">Menu</h6>
-                                <a class="btn btn-link" href="#tentang">Tentang Kami</a>
-                                <a class="btn btn-link" href="#kamar">Kamar</a>
-                                <a class="btn btn-link" href="#layanan">Layanan</a>
+                                <a class="btn btn-link" href="{{ route('home') }}#tentang">Tentang Kami</a>
+                                <a class="btn btn-link" href="{{ route('kamar') }}">Kamar</a>
+                                <a class="btn btn-link" href="{{ route('layanan') }}">Layanan</a>
+                                <a class="btn btn-link" href="{{ route('reward') }}">Archata Reward</a>
                             </div>
                             <div class="col-md-6">
                                 <h6 class="section-title text-start text-primary text-uppercase mb-4">Layanan</h6>
-                                <a class="btn btn-link" href="#">Restoran</a>
-                                <a class="btn btn-link" href="#">Spa & Fitness</a>
-                                <a class="btn btn-link" href="#">Acara & Pesta</a>
+                                <a class="btn btn-link" href="{{ route('layanan') }}#ballroom">Ballroom</a>
+                                <a class="btn btn-link" href="{{ route('layanan') }}#restoran">Restoran</a>
+                                <a class="btn btn-link" href="{{ route('layanan') }}#spa">Spa & Kebugaran</a>
+                                <a class="btn btn-link" href="{{ route('layanan') }}#kolam-renang">Kolam Renang</a>
                             </div>
                         </div>
                     </div>
@@ -140,7 +186,8 @@
 
                             {{-- Credit di bawah ini JANGAN dihapus (syarat lisensi template gratis) --}}
                             Designed By <a class="border-bottom" href="https://htmlcodex.com">HTML Codex</a>
-                            <br>Distributed By: <a class="border-bottom" href="https://themewagon.com" target="_blank">ThemeWagon</a>
+                            <br>Distributed By: <a class="border-bottom" href="https://themewagon.com"
+                                target="_blank">ThemeWagon</a>
                         </div>
                     </div>
                 </div>

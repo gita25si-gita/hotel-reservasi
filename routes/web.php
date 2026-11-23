@@ -7,6 +7,9 @@ use App\Http\Controllers\AuthController;
 // Halaman Utama & Navigasi
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/kamar', [HomeController::class, 'kamar'])->name('kamar');
+Route::get('/kamar/{slug}', [HomeController::class, 'detailKamar'])->name('kamar.detail');
+Route::get('/layanan', [HomeController::class, 'layanan'])->name('layanan');
+Route::get('/reward', [HomeController::class, 'reward'])->name('reward');
 
 // Alur Reservasi sesuai Proposal Hotel Archata
 Route::get('/booking', [HomeController::class, 'booking'])->name('booking');

@@ -214,31 +214,57 @@
             <h6 class="section-title text-center text-primary text-uppercase">Layanan Kami</h6>
             <h1 class="mb-5">Jelajahi <span class="text-primary text-uppercase">Layanan</span> Kami</h1>
         </div>
-        <div class="row g-4">
-            @php
-                $layanan = [
-                    ['fa-hotel',        'Kamar & Apartemen',  '0.1s'],
-                    ['fa-utensils',     'Makanan & Restoran', '0.2s'],
-                    ['fa-spa',          'Spa & Fitness',      '0.3s'],
-                    ['fa-swimmer',      'Olahraga & Game',    '0.4s'],
-                    ['fa-glass-cheers', 'Acara & Pesta',      '0.5s'],
-                    ['fa-dumbbell',     'Gym & Yoga',         '0.6s'],
-                ];
-            @endphp
 
-            @foreach($layanan as [$ikon, $judul, $delay])
-            <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="{{ $delay }}">
-                <a class="service-item rounded" href="#">
-                    <div class="service-icon bg-transparent border rounded p-1">
-                        <div class="w-100 h-100 border rounded d-flex align-items-center justify-content-center">
-                            <i class="fa {{ $ikon }} fa-2x text-primary"></i>
-                        </div>
-                    </div>
-                    <h5 class="mb-3">{{ $judul }}</h5>
-                    <p class="text-body mb-0">Layanan berkualitas untuk kenyamanan dan kepuasan setiap tamu hotel.</p>
-                </a>
+
+              <div class="row g-4">
+    @php
+        $layanan = [
+            [
+                'ikon'  => 'fa-glass-cheers',
+                'nama'  => 'Ballroom',
+                'delay' => '0.1s',
+                'anchor'=> 'ballroom',
+                'desc'  => 'Ruang perjamuan dan pertemuan eksklusif untuk pernikahan, seminar, maupun acara istimewa Anda.',
+            ],
+            [
+                'ikon'  => 'fa-utensils',
+                'nama'  => 'Restoran',
+                'delay' => '0.2s',
+                'anchor'=> 'restoran',
+                'desc'  => 'Menyajikan hidangan lokal dan internasional dengan bahan segar pilihan dan pelayanan hangat.',
+            ],
+            [
+                'ikon'  => 'fa-spa',
+                'nama'  => 'Spa',
+                'delay' => '0.3s',
+                'anchor'=> 'spa',
+                'desc'  => 'Nikmati perawatan tubuh, pijat aromaterapi, dan relaksasi di lingkungan yang tenang dan damai.',
+            ],
+            [
+                'ikon'  => 'fa-swimmer',
+                'nama'  => 'Kolam Renang',
+                'delay' => '0.4s',
+                'anchor'=> 'kolam-renang',
+                'desc'  => 'Berenang dengan suasana tenang dan pemandangan taman tropis yang memanjakan mata.',
+            ],
+        ];
+    @endphp
+
+   @foreach($layanan as $item)
+    <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="{{ $item['delay'] }}">
+        <a class="service-item rounded" href="{{ route('layanan') }}#{{ $item['anchor'] }}">
+            <div class="service-icon bg-transparent border rounded p-1">
+                <div class="w-100 h-100 border rounded d-flex align-items-center justify-content-center">
+                    <i class="fa {{ $item['ikon'] }} fa-2x text-primary"></i>
+                </div>
             </div>
-            @endforeach
+            <h5 class="mb-3">{{ $item['nama'] }}</h5>
+            <p class="text-body mb-0">{{ $item['desc'] }}</p>
+        </a>
+    </div>
+    @endforeach
+</div>
+
         </div>
     </div>
 </div>
