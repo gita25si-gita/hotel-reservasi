@@ -173,13 +173,346 @@ h1, h2, h3, h4, h5, h6,
 }
 .btn-dark:hover { background-color: var(--hijau-gelap); border-color: var(--hijau-gelap); }
 
-/* Form booking */
-.form-control:focus,
-.form-select:focus {
-    border-color: var(--emas);
-    box-shadow: 0 0 0 .2rem rgba(201, 164, 92, .25);
+/* ===== Halaman Booking ===== */
+
+.booking-wrapper {
+    max-width: 860px;
+    margin: 0 auto;
 }
-.form-floating > label { color: #6b7b76; }
+
+.booking-card {
+    background: #fff;
+    border: 1px solid #e6dfce;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(20, 50, 43, .06);
+    padding: 2rem;
+    margin-bottom: 1.75rem;
+}
+
+.booking-section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid #e6dfce;
+}
+
+.booking-step-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--emas);
+    color: #fff;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.booking-section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.65rem;
+    font-weight: 600;
+    color: var(--hijau);
+    margin: 0;
+    line-height: 1.2;
+}
+
+.booking-section-subtitle {
+    font-size: .92rem;
+    color: #6b7b76;
+    margin: .15rem 0 0;
+}
+
+/* Label & Input yang lebih lega (min 15-16px) */
+.booking-label {
+    font-size: .95rem;
+    font-weight: 500;
+    color: var(--hijau);
+    margin-bottom: .45rem;
+    display: block;
+}
+
+.booking-wrapper .form-control,
+.booking-wrapper .form-select {
+    font-size: 1rem;
+    padding: .75rem 1rem;
+    border: 1px solid #d8cfbc;
+    border-radius: 8px;
+    color: var(--hijau);
+    background-color: #fff;
+}
+
+.booking-wrapper .form-control:focus,
+.booking-wrapper .form-select:focus {
+    border-color: var(--emas);
+    box-shadow: 0 0 0 .22rem rgba(201, 164, 92, .25);
+}
+
+.booking-help-text {
+    font-size: .86rem;
+    color: #6b7b76;
+    margin-top: .35rem;
+    display: block;
+}
+
+/* Indikator jumlah malam */
+.durasi-badge {
+    background-color: var(--krem);
+    border: 1px solid #e6dfce;
+    border-radius: 8px;
+    padding: .65rem 1rem;
+    font-size: .95rem;
+    color: var(--hijau);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.durasi-badge.is-invalid-date {
+    background-color: #fdf2f2;
+    border-color: #e5b4b4;
+    color: #a93232;
+}
+
+/* Kartu pratinjau kamar terpilih */
+.kamar-preview-box {
+    display: none;
+    background-color: var(--krem);
+    border: 1px solid #e6dfce;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-top: 1rem;
+    animation: fadeSlideIn .3s ease;
+}
+
+.kamar-preview-box.is-visible {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+}
+
+.kamar-preview-img {
+    width: 110px;
+    height: 82px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #e6dfce;
+    flex-shrink: 0;
+}
+
+.kamar-preview-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--hijau);
+    margin: 0 0 .2rem;
+}
+
+.kamar-preview-meta {
+    font-size: .92rem;
+    color: #556660;
+    margin: 0;
+}
+
+/* Kartu opsi dapat diklik penuh (Antar Jemput & Poin Reward) */
+.booking-option-card {
+    display: block;
+    cursor: pointer;
+    border: 1.5px solid #e6dfce;
+    border-radius: 10px;
+    padding: 1.15rem 1.25rem;
+    transition: border-color .2s ease, background-color .2s ease;
+    margin: 0;
+}
+
+.booking-option-card:hover {
+    border-color: var(--emas);
+    background-color: #fcfaf6;
+}
+
+.booking-option-card.is-checked {
+    border-color: var(--emas);
+    background-color: #fbf7ef;
+}
+
+.booking-option-checkbox {
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-top: .15rem;
+    cursor: pointer;
+    accent-color: var(--hijau);
+    flex-shrink: 0;
+}
+
+.booking-option-checkbox:checked {
+    background-color: var(--hijau);
+    border-color: var(--hijau);
+}
+
+.booking-option-title {
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--hijau);
+    display: block;
+}
+
+.booking-option-desc {
+    font-size: .9rem;
+    color: #6b7b76;
+    display: block;
+    margin-top: .2rem;
+}
+
+.booking-price-badge {
+    background-color: var(--emas);
+    color: #fff;
+    font-size: .88rem;
+    font-weight: 600;
+    padding: .4rem .85rem;
+    border-radius: 50px;
+    white-space: nowrap;
+}
+
+.booking-saldo-badge {
+    background-color: var(--hijau);
+    color: #fff;
+    font-size: .88rem;
+    font-weight: 500;
+    padding: .4rem .85rem;
+    border-radius: 50px;
+    white-space: nowrap;
+}
+
+.detail-jemput-panel {
+    display: none;
+    border-top: 1px dashed #d8cfbc;
+    margin-top: 1.15rem;
+    padding-top: 1.15rem;
+    animation: fadeSlideIn .25s ease;
+}
+
+.detail-jemput-panel.is-visible {
+    display: block;
+}
+
+/* Kartu penutup: Ringkasan Pemesanan */
+.booking-summary-card {
+    background: #fff;
+    border: 1px solid #e6dfce;
+    border-top: 4px solid var(--emas);
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(20, 50, 43, .08);
+    padding: 2rem;
+}
+
+.summary-empty-state {
+    text-align: center;
+    padding: 1.75rem 1rem;
+    background-color: var(--krem);
+    border: 1px dashed #d8cfbc;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+    color: #556660;
+}
+
+.summary-empty-icon {
+    font-size: 2rem;
+    color: var(--emas);
+    margin-bottom: .65rem;
+    display: block;
+}
+
+.summary-detail-box {
+    display: none;
+    opacity: 0;
+    transition: opacity .25s ease;
+}
+
+.summary-detail-box.is-visible {
+    display: block;
+    opacity: 1;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1rem;
+    padding: .55rem 0;
+    color: #3b4a45;
+}
+
+.summary-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    margin-top: .75rem;
+    border-top: 1px solid #e6dfce;
+}
+
+.summary-total-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: var(--hijau);
+}
+
+.summary-total-amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--hijau);
+}
+
+.btn-booking-submit {
+    padding: 1rem 1.5rem;
+    font-size: 1rem;
+    border-radius: 8px;
+    transition: background-color .2s ease, opacity .2s ease;
+}
+
+.btn-booking-submit:disabled {
+    background-color: #c9c2b2;
+    border-color: #c9c2b2;
+    color: #fff;
+    cursor: not-allowed;
+    opacity: .75;
+}
+
+@keyframes fadeSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .booking-card,
+    .booking-summary-card {
+        padding: 1.35rem;
+    }
+
+    .kamar-preview-box.is-visible {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .kamar-preview-img {
+        width: 100%;
+        height: 140px;
+    }
+}
+
 .alert-success {
     background: #e9f1ec;
     border-color: #b9d3c4;

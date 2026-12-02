@@ -7,28 +7,45 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KamarController;
 use Illuminate\Support\Facades\Route;
 
-// Group route Public / Guest
-Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/layanan', [HomeController::class, 'layanan'])->name('layanan');
-Route::get('/reward', [HomeController::class, 'reward'])->name('reward');
-Route::get('/kamar', [KamarController::class, 'index'])->name('kamar');
-Route::get('/kamar/{slug}', [KamarController::class, 'show'])->name('kamar.detail');
-
-Route::get('/booking', [BookingController::class, 'create'])->name('booking');
-Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
-Route::get('/booking/pembayaran', [BookingController::class, 'pembayaran'])->name('booking.pembayaran');
-Route::post('/booking/pembayaran', [BookingController::class, 'storePembayaran'])->name('booking.pembayaran.store');
-Route::get('/booking/riwayat', [BookingController::class, 'riwayat'])->name('booking.riwayat');
-
-// Group route Auth
+// Group route Auth (Tamu yang belum login)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+
+    // Google OAuth
+    Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
+    Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback']);
 });
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+// Group route Pengguna Terautentikasi
+Route::middleware('auth')->group(function () {
+    Route::get('/', [HomeController::class, 'index'])->name('home');
+    Route::get('/layanan', [HomeController::class, 'layanan'])->name('layanan');
+    Route::get('/reward', [HomeController::class, 'reward'])->name('reward');
+
+    // Katalog Kamar
+    Route::get('/kamar', [KamarController::class, 'index'])->name('kamar');
+    Route::get('/kamar/{slug}', [KamarController::class, 'show'])->name('kamar.detail');
+
+    // Reservasi, Pembayaran & Riwayat (Menggunakan BookingController asli Anda)
+    Route::get('/booking', [BookingController::class, 'create'])->name('booking');
+    Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
+    Route::get('/booking/pembayaran', [BookingController::class, 'pembayaran'])->name('booking.pembayaran');
+    Route::post('/booking/pembayaran', [BookingController::class, 'storePembayaran'])->name('booking.pembayaran.store');
+    Route::get('/booking/riwayat', [BookingController::class, 'riwayat'])->name('booking.riwayat');
+});
 
 // Group route Admin
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
-    Route::get('/kamar', [KamarController::class, 'index'])->name('kamar');
-});
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'admin'])
+    ->group(function () {
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::patch('/bookings/{booking}/status', [AdminDashboardController::class, 'updateStatusBooking'])
+            ->name('bookings.status');
+    });
