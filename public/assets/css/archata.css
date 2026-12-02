@@ -142,6 +142,10 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* Footer */
+.footer {
+    margin-top: 0;
+    padding-top: 5rem;
+}
 .footer .btn.btn-link { color: rgba(255, 255, 255, .75); }
 .footer .btn.btn-link:hover { color: var(--emas); }
 .footer .bg-primary { background-color: var(--emas) !important; }

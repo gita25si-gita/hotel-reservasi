@@ -88,36 +88,40 @@
         @endif
 
         <div class="row g-4">
-            @foreach(array_values($rooms) as $i => $room)
+            @foreach($rooms->values() as $i => $room)
+            @php
+                $fotoKamar = $room->foto_utama ?: ($room->images->first()->path ?? 'assets/img/room-1.jpg');
+                $srcFoto = \Illuminate\Support\Str::startsWith($fotoKamar, 'assets/')
+                    ? asset($fotoKamar)
+                    : asset('assets/img/' . ltrim($fotoKamar, '/'));
+            @endphp
             <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="{{ 0.1 + $i * 0.2 }}s">
                 <div class="room-item shadow-sm border rounded-4 overflow-hidden h-100 d-flex flex-column bg-white">
                     <div class="position-relative">
-                        <img class="img-fluid w-100" src="{{ asset('assets/img/' . $room['img']) }}" alt="{{ $room['nama'] }}" style="height: 240px; object-fit: cover;">
+                        <img class="img-fluid w-100" src="{{ $srcFoto }}" alt="{{ $room->nama }}" style="height: 240px; object-fit: cover;">
                         <small class="position-absolute start-0 top-100 translate-middle-y bg-primary text-white rounded-pill py-1 px-3 ms-4 fw-semibold shadow-sm">
-                            Mulai Rp {{ number_format($room['harga'], 0, ',', '.') }}/Malam
+                            Mulai Rp {{ number_format($room->harga, 0, ',', '.') }}/Malam
                         </small>
                     </div>
                     <div class="p-4 mt-2 d-flex flex-column flex-grow-1">
-                        <small class="text-uppercase text-muted fw-bold mb-1" style="letter-spacing: 0.8px;">{{ $room['kategori'] }}</small>
+                        <small class="text-uppercase text-muted fw-bold mb-1" style="letter-spacing: 0.8px;">Hotel Archata</small>
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h4 class="mb-0 fw-bold">{{ $room['nama'] }}</h4>
-                            <div class="bg-light px-2 py-1 rounded-pill">
-                                <small class="fa fa-star text-primary"></small>
-                                <small class="fw-bold">{{ number_format($room['rating'], 1) }}</small>
-                                <small class="text-muted">({{ $room['jumlah_ulasan'] }})</small>
-                            </div>
+                            <h4 class="mb-0 fw-bold">{{ $room->nama }}</h4>
+                            <span class="badge bg-light text-dark border rounded-pill px-3 py-1">
+                                {{ $room->bath }}
+                            </span>
                         </div>
                         <div class="d-flex flex-wrap gap-2 mb-3 text-muted small">
-                            <span class="bg-light px-2 py-1 rounded"><i class="fa fa-bed text-primary me-1"></i>{{ $room['kasur'] }}</span>
-                            <span class="bg-light px-2 py-1 rounded"><i class="fa fa-vector-square text-primary me-1"></i>{{ $room['luas'] }}</span>
-                            <span class="bg-light px-2 py-1 rounded"><i class="fa fa-user-friends text-primary me-1"></i>{{ $room['kapasitas'] }}</span>
+                            <span class="bg-light px-2 py-1 rounded"><i class="fa fa-bed text-primary me-1"></i>{{ $room->bed }}</span>
+                            <span class="bg-light px-2 py-1 rounded"><i class="fa fa-vector-square text-primary me-1"></i>{{ $room->ukuran }}</span>
+                            <span class="bg-light px-2 py-1 rounded"><i class="fa fa-user-friends text-primary me-1"></i>{{ $room->kapasitas }}</span>
                         </div>
-                        <p class="text-body mb-4 flex-grow-1">{{ $room['desc_singkat'] }}</p>
+                        <p class="text-body mb-4 flex-grow-1">{{ \Illuminate\Support\Str::limit($room->deskripsi, 115) }}</p>
                         <div class="d-flex justify-content-between gap-2 mt-auto">
-                            <a class="btn btn-sm btn-outline-primary rounded-3 py-2 px-3 flex-fill fw-semibold" href="{{ route('kamar.detail', $room['slug']) }}">
+                            <a class="btn btn-sm btn-outline-primary rounded-3 py-2 px-3 flex-fill fw-semibold" href="{{ route('kamar.detail', $room->slug) }}">
                                 Lihat Detail
                             </a>
-                            <a class="btn btn-sm btn-dark rounded-3 py-2 px-3 flex-fill fw-semibold" href="{{ route('booking', ['kamar' => $room['nama'], 'check_in' => request('check_in'), 'check_out' => request('check_out')]) }}">
+                            <a class="btn btn-sm btn-dark rounded-3 py-2 px-3 flex-fill fw-semibold" href="{{ route('booking', ['kamar' => $room->nama, 'check_in' => request('check_in'), 'check_out' => request('check_out')]) }}">
                                 Pesan Sekarang
                             </a>
                         </div>

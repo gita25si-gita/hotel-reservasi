@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Kamar ' . $room['nama'])
+@section('title', 'Detail Kamar ' . $kamar->nama)
 
 @section('content')
 <style>
@@ -135,6 +135,31 @@
         'Ruang Tamu Pribadi'    => 'fa-door-open',
         'Akses Lounge'          => 'fa-crown',
     ];
+
+    $rawFoto = $kamar->foto_utama ?: ($kamar->images->first()->path ?? 'assets/img/room-1.jpg');
+    $srcFotoUtama = \Illuminate\Support\Str::startsWith($rawFoto, 'assets/')
+        ? asset($rawFoto)
+        : asset('assets/img/' . ltrim($rawFoto, '/'));
+
+    $fasilitasRaw = $kamar->fasilitas ?? [];
+    if (is_string($fasilitasRaw)) {
+        $decoded = json_decode($fasilitasRaw, true);
+        $fasilitasList = is_array($decoded)
+            ? $decoded
+            : array_filter(array_map('trim', explode(',', $fasilitasRaw)));
+    } elseif (is_array($fasilitasRaw)) {
+        $fasilitasList = $fasilitasRaw;
+    } else {
+        $fasilitasList = [];
+    }
+
+    if (empty($fasilitasList)) {
+        $fasilitasList = ['AC', 'Wi-Fi Cepat', 'Smart TV', 'Kamar Mandi Dalam', 'Pembuat Kopi & Teh'];
+    }
+
+    $ratingRata = 4.9;
+    $ulasanList = [];
+    $tanggalTerisi = [];
 @endphp
 
 <div class="container-xxl py-5">
@@ -152,42 +177,59 @@
 
             {{-- 1. Foto Utama Kamar (Lebar Penuh ke Bawah) --}}
             <div class="rounded-4 overflow-hidden shadow-sm mb-4 position-relative">
-                <img src="{{ asset('assets/img/' . $room['img']) }}" alt="{{ $room['nama'] }}" class="img-fluid w-100" style="max-height: 480px; object-fit: cover;">
+                <img src="{{ $srcFotoUtama }}" alt="{{ $kamar->nama }}" class="img-fluid w-100" style="max-height: 480px; object-fit: cover;">
                 <span class="position-absolute top-0 start-0 m-3 badge bg-dark bg-opacity-75 px-3 py-2 rounded-pill text-uppercase" style="letter-spacing: 1px;">
-                    {{ $room['kategori'] }}
+                    Hotel Archata
                 </span>
             </div>
 
+            {{-- Galeri foto tambahan jika tersedia di relasi room_images --}}
+            @if($kamar->images && $kamar->images->count() > 1)
+                <div class="row g-3 mb-4">
+                    @foreach($kamar->images as $img)
+                        @php
+                            $pathImg = $img->path ?? 'assets/img/room-1.jpg';
+                            $srcGallery = \Illuminate\Support\Str::startsWith($pathImg, 'assets/')
+                                ? asset($pathImg)
+                                : asset('assets/img/' . ltrim($pathImg, '/'));
+                        @endphp
+                        <div class="col-4 col-md-3">
+                            <img src="{{ $srcGallery }}" alt="{{ $img->caption ?? $kamar->nama }}" class="img-fluid rounded-3 shadow-sm w-100" style="height: 110px; object-fit: cover;">
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
             {{-- 2. Judul Kamar & Tombol Rating Klikable ala Shopee --}}
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
-                <h1 class="mb-0 fw-bold">Kamar {{ $room['nama'] }}</h1>
+                <h1 class="mb-0 fw-bold">Kamar {{ $kamar->nama }}</h1>
                 <button type="button" class="btn btn-light border rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2 shadow-sm" data-bs-toggle="collapse" data-bs-target="#collapseUlasanShopee" aria-expanded="false" aria-controls="collapseUlasanShopee">
                     <i class="fa fa-star text-primary"></i>
-                    <strong>{{ number_format($room['rating'], 1) }}</strong>
-                    <span class="text-muted small">({{ $room['jumlah_ulasan'] }} Ulasan)</span>
+                    <strong>{{ number_format($ratingRata, 1) }}</strong>
+                    <span class="text-muted small">({{ count($ulasanList) }} Ulasan)</span>
                     <i class="fa fa-chevron-down small text-muted ms-1"></i>
                 </button>
             </div>
 
             {{-- 3. Spesifikasi Utama --}}
             <div class="d-flex flex-wrap gap-2 my-4">
-                <span class="archata-spec-pill"><i class="fa fa-bed text-primary"></i> {{ $room['kasur'] }}</span>
-                <span class="archata-spec-pill"><i class="fa fa-vector-square text-primary"></i> {{ $room['luas'] }}</span>
-                <span class="archata-spec-pill"><i class="fa fa-user-friends text-primary"></i> Maks. {{ $room['kapasitas'] }}</span>
-                <span class="archata-spec-pill"><i class="fa fa-bath text-primary"></i> {{ $room['bath'] }}</span>
+                <span class="archata-spec-pill"><i class="fa fa-bed text-primary"></i> {{ $kamar->bed }}</span>
+                <span class="archata-spec-pill"><i class="fa fa-vector-square text-primary"></i> {{ $kamar->ukuran }}</span>
+                <span class="archata-spec-pill"><i class="fa fa-user-friends text-primary"></i> Maks. {{ $kamar->kapasitas }}</span>
+                <span class="archata-spec-pill"><i class="fa fa-bath text-primary"></i> {{ $kamar->bath }}</span>
             </div>
 
             {{-- 4. Penjelasan Kamar --}}
             <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
                 <h5 class="mb-2 fw-bold">Tentang Kamar Ini</h5>
-                <p class="text-muted mb-0" style="line-height: 1.85;">{{ $room['desc_lengkap'] }}</p>
+                <p class="text-muted mb-0" style="line-height: 1.85;">{{ $kamar->deskripsi }}</p>
             </div>
 
             {{-- 5. Fasilitas Unggulan --}}
             <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
                 <h5 class="mb-3 fw-bold">Fasilitas Unggulan</h5>
                 <div class="row g-3">
-                    @foreach($room['fasilitas'] as $fasilitas)
+                    @foreach($fasilitasList as $fasilitas)
                         <div class="col-sm-6 col-md-4">
                             <div class="archata-facility-box">
                                 <div class="archata-facility-icon">
@@ -200,13 +242,13 @@
                 </div>
             </div>
 
-            {{-- 6. Penilaian & Ulasan Tamu ala Shopee (Tertutup secara default, baru terbuka jika diklik) --}}
+            {{-- 6. Penilaian & Ulasan Tamu ala Shopee --}}
             <div class="shopee-review-bar mb-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                     <div class="d-flex align-items-center gap-3">
                         <div class="text-center">
                             <div class="text-primary fw-bold" style="font-size: 1.8rem; line-height: 1;">
-                                {{ number_format($room['rating'], 1) }}<span class="fs-6 text-muted fw-normal"> / 5</span>
+                                {{ number_format($ratingRata, 1) }}<span class="fs-6 text-muted fw-normal"> / 5</span>
                             </div>
                             <div class="mt-1">
                                 @for($s = 1; $s <= 5; $s++)
@@ -216,52 +258,54 @@
                         </div>
                         <div class="border-start ps-3">
                             <h6 class="mb-1 fw-bold">Penilaian & Ulasan Tamu</h6>
-                            <small class="text-muted">Berdasarkan {{ $room['jumlah_ulasan'] }} ulasan tamu yang telah menginap</small>
+                            <small class="text-muted">Berdasarkan {{ count($ulasanList) }} ulasan tamu yang telah menginap</small>
                         </div>
                     </div>
 
                     <button class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseUlasanShopee" aria-expanded="false" aria-controls="collapseUlasanShopee">
-                        Lihat Semua Ulasan ({{ $room['jumlah_ulasan'] }}) <i class="fa fa-chevron-down ms-1 small"></i>
+                        Lihat Semua Ulasan ({{ count($ulasanList) }}) <i class="fa fa-chevron-down ms-1 small"></i>
                     </button>
                 </div>
 
-                {{-- Isi Daftar Ulasan (Tersembunyi sampai diklik) --}}
                 <div class="collapse mt-4 pt-3 border-top" id="collapseUlasanShopee">
-                    {{-- Filter Bintang ala Shopee --}}
-                    <div class="d-flex flex-wrap gap-2 mb-3">
-                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 filter-star-btn active" data-star="all">Semua ({{ $room['jumlah_ulasan'] }})</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 filter-star-btn" data-star="5">5 Bintang</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 filter-star-btn" data-star="4">4 Bintang</button>
-                    </div>
+                    @if(count($ulasanList) > 0)
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 filter-star-btn active" data-star="all">Semua ({{ count($ulasanList) }})</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 filter-star-btn" data-star="5">5 Bintang</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 filter-star-btn" data-star="4">4 Bintang</button>
+                        </div>
 
-                    @foreach($room['ulasan'] as $ulasan)
-                        <div class="card border-0 shadow-sm rounded-4 p-4 mb-3 bg-white item-ulasan" data-rating="{{ $ulasan['rating'] }}">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
-                                        {{ strtoupper(substr($ulasan['nama'], 0, 1)) }}
+                        @foreach($ulasanList as $ulasan)
+                            <div class="card border-0 shadow-sm rounded-4 p-4 mb-3 bg-white item-ulasan" data-rating="{{ $ulasan['rating'] }}">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                            {{ strtoupper(substr($ulasan['nama'], 0, 1)) }}
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0 fw-bold">{{ $ulasan['nama'] }}</h6>
+                                            <small class="text-muted">{{ $ulasan['tanggal'] }}</small>
+                                        </div>
                                     </div>
                                     <div>
-                                        <h6 class="mb-0 fw-bold">{{ $ulasan['nama'] }}</h6>
-                                        <small class="text-muted">{{ $ulasan['tanggal'] }}</small>
+                                        @for($b = 1; $b <= 5; $b++)
+                                            <i class="fa fa-star small {{ $b <= $ulasan['rating'] ? 'text-primary' : 'text-muted' }}"></i>
+                                        @endfor
                                     </div>
                                 </div>
-                                <div>
-                                    @for($b = 1; $b <= 5; $b++)
-                                        <i class="fa fa-star small {{ $b <= $ulasan['rating'] ? 'text-primary' : 'text-muted' }}"></i>
-                                    @endfor
-                                </div>
-                            </div>
-                            <p class="mb-0 text-body">{{ $ulasan['komentar'] }}</p>
+                                <p class="mb-0 text-body">{{ $ulasan['komentar'] }}</p>
 
-                            @if($ulasan['balasan'])
-                                <div class="bg-light p-3 rounded-3 border-start border-primary border-3 mt-3">
-                                    <small class="fw-bold text-primary d-block mb-1"><i class="fa fa-reply me-1"></i>Respon Penjual / Hotel Archata:</small>
-                                    <small class="text-muted">{{ $ulasan['balasan'] }}</small>
-                                </div>
-                            @endif
-                        </div>
-                    @endforeach
+                                @if(!empty($ulasan['balasan']))
+                                    <div class="bg-light p-3 rounded-3 border-start border-primary border-3 mt-3">
+                                        <small class="fw-bold text-primary d-block mb-1"><i class="fa fa-reply me-1"></i>Respon Penjual / Hotel Archata:</small>
+                                        <small class="text-muted">{{ $ulasan['balasan'] }}</small>
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+                    @else
+                        <p class="text-muted small mb-0">Belum ada ulasan untuk kamar ini.</p>
+                    @endif
                 </div>
             </div>
 
@@ -271,7 +315,7 @@
                     <div>
                         <span class="text-muted small text-uppercase fw-semibold d-block" style="letter-spacing: 0.5px;">Tarif Terbaik</span>
                         <div class="d-flex align-items-baseline gap-1">
-                            <h2 class="text-primary fw-bold mb-0">Rp {{ number_format($room['harga'], 0, ',', '.') }}</h2>
+                            <h2 class="text-primary fw-bold mb-0">Rp {{ number_format($kamar->harga, 0, ',', '.') }}</h2>
                             <span class="text-muted small">/ malam</span>
                         </div>
                     </div>
@@ -284,13 +328,11 @@
                     Klik tombol di bawah untuk memilih tanggal check-in, check-out, dan melihat kalender ketersediaan kamar.
                 </p>
 
-                {{-- Tombol buka-tutup tanggal & kalender ketersediaan --}}
                 <button class="btn btn-outline-dark rounded-3 w-100 py-3 mb-3 d-flex justify-content-between align-items-center px-4" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTanggalDetail" aria-expanded="false" aria-controls="collapseTanggalDetail">
                     <span class="fw-semibold"><i class="fa fa-calendar-alt text-primary me-2"></i>Pilih Tanggal Menginap & Cek Kalender</span>
                     <i class="fa fa-chevron-down small text-muted"></i>
                 </button>
 
-                {{-- Panel Kalender & Rencana Masa Menginap (Tersembunyi awalnya) --}}
                 <div class="collapse" id="collapseTanggalDetail">
                     <div class="p-4 bg-light rounded-4 mb-4 border">
                         <div class="row g-3 mb-3">
@@ -317,7 +359,6 @@
                             <span class="badge bg-primary rounded-pill px-3 py-2" id="info-malam">1 Malam</span>
                         </div>
 
-                        {{-- Grid Kalender 7 Kolom (Min - Sab) --}}
                         <div class="bg-white p-3 p-md-4 rounded-3 border">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <span class="fw-bold text-dark">{{ now()->translatedFormat('F Y') }}</span>
@@ -335,7 +376,7 @@
 
                                 @for($tgl = 1; $tgl <= now()->daysInMonth; $tgl++)
                                     @php
-                                        $penuh = in_array($tgl, $room['tanggal_terisi']);
+                                        $penuh = in_array($tgl, $tanggalTerisi);
                                         $dateStr = now()->format('Y-m-') . str_pad($tgl, 2, '0', STR_PAD_LEFT);
                                     @endphp
                                     <div class="archata-cal-day {{ $penuh ? 'archata-cal-booked' : 'archata-cal-available' }}"
@@ -355,7 +396,7 @@
                     </div>
                 </div>
 
-                <a href="{{ route('booking', ['kamar' => $room['nama']]) }}" id="btnReservasiDetail" class="btn btn-primary rounded-3 w-100 py-3 fw-bold shadow-sm">
+                <a href="{{ route('booking', ['kamar' => $kamar->nama]) }}" id="btnReservasiDetail" class="btn btn-primary rounded-3 w-100 py-3 fw-bold shadow-sm">
                     Reservasi Kamar Ini <i class="fa fa-arrow-right ms-2"></i>
                 </a>
             </div>
@@ -368,7 +409,7 @@
     const inputOut = document.getElementById('detail_checkout');
     const btnReservasi = document.getElementById('btnReservasiDetail');
     const infoMalam = document.getElementById('info-malam');
-    const baseUrl = "{{ route('booking', ['kamar' => $room['nama']]) }}";
+    const baseUrl = "{{ route('booking', ['kamar' => $kamar->nama]) }}";
 
     function updateKalenderDanLink() {
         const dIn = new Date(inputIn.value);
@@ -377,7 +418,8 @@
         if (isNaN(malam) || malam < 1) malam = 1;
 
         infoMalam.innerText = malam + ' Malam';
-        btnReservasi.href = `${baseUrl}&check_in=${inputIn.value}&check_out=${inputOut.value}`;
+        const separator = baseUrl.includes('?') ? '&' : '?';
+        btnReservasi.href = `${baseUrl}${separator}check_in=${inputIn.value}&check_out=${inputOut.value}`;
 
         document.querySelectorAll('.archata-cal-available').forEach(el => {
             const tgl = el.getAttribute('data-date');
@@ -402,7 +444,6 @@
         });
     });
 
-    // Filter bintang ulasan ala Shopee
     document.querySelectorAll('.filter-star-btn').forEach(btn => {
         btn.addEventListener('click', function () {
             document.querySelectorAll('.filter-star-btn').forEach(b => b.classList.remove('active'));
