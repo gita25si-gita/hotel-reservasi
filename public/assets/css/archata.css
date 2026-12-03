@@ -86,6 +86,376 @@ h1, h2, h3, h4, h5, h6,
     font-size: .8rem;
     color: #fff;
 }
+/* ===== Hero Beranda ===== */
+
+/* Breakout full-width bila dibungkus .container-xxl tanpa menyebabkan scroll horizontal */
+.hero-beranda-wrapper {
+    position: relative;
+    width: 100vw;
+    left: 50%;
+    margin-left: -50vw;
+    margin-bottom: 0;
+}
+
+.hero-beranda-carousel {
+    position: relative;
+    height: 74vh;
+    min-height: 520px;
+    max-height: 720px;
+    overflow: hidden;
+    background-color: var(--hijau-gelap);
+}
+
+.hero-beranda-carousel .carousel-inner,
+.hero-beranda-carousel .carousel-item {
+    height: 100%;
+}
+
+.hero-beranda-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+    transform: scale(1);
+    transition: transform 8s ease-out;
+}
+
+.hero-beranda-carousel .carousel-item.active .hero-beranda-img {
+    transform: scale(1.06);
+}
+
+/* Gradien hijau tua Archata (pekat di kiri/bawah, ringan di kanan/atas) */
+.hero-beranda-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        95deg,
+        rgba(14, 37, 32, .88) 0%,
+        rgba(14, 37, 32, .68) 48%,
+        rgba(14, 37, 32, .28) 100%
+    ),
+    linear-gradient(
+        0deg,
+        rgba(14, 37, 32, .72) 0%,
+        rgba(14, 37, 32, .12) 42%
+    );
+    display: flex;
+    align-items: center;
+    padding-bottom: 3.5rem;
+}
+
+.hero-beranda-content {
+    max-width: 640px;
+    text-align: left;
+}
+
+.hero-beranda-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    font-family: 'Jost', sans-serif;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    color: var(--emas);
+    margin-bottom: 1rem;
+}
+
+.hero-beranda-eyebrow::before {
+    content: "";
+    width: 32px;
+    height: 1px;
+    background-color: var(--emas);
+}
+
+.hero-beranda-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.6rem, 5.5vw, 4.6rem);
+    font-weight: 600;
+    line-height: 1.08;
+    color: #fff;
+    margin-bottom: 1.15rem;
+}
+
+.hero-beranda-title em {
+    color: var(--emas);
+    font-style: italic;
+    font-weight: 600;
+}
+
+.hero-beranda-subtitle {
+    font-family: 'Jost', sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, .88);
+    max-width: 52ch;
+    margin-bottom: 1.75rem;
+}
+
+.hero-beranda-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .9rem;
+    margin-bottom: 1.75rem;
+}
+
+.btn-hero-primary {
+    background-color: var(--emas);
+    border: 1px solid var(--emas);
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    padding: .85rem 1.85rem;
+    border-radius: 4px;
+    transition: background-color .25s ease, transform .2s ease;
+}
+
+.btn-hero-primary:hover {
+    background-color: #b38d46;
+    border-color: #b38d46;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.btn-hero-ghost {
+    background-color: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .65);
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    padding: .85rem 1.85rem;
+    border-radius: 4px;
+    backdrop-filter: blur(4px);
+    transition: background-color .25s ease, border-color .25s ease, color .25s ease;
+}
+
+.btn-hero-ghost:hover {
+    background-color: #fff;
+    border-color: #fff;
+    color: var(--hijau);
+}
+
+/* Baris kepercayaan halus */
+.hero-trust-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .85rem 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, .2);
+    font-size: .84rem;
+    color: rgba(255, 255, 255, .85);
+}
+
+.hero-trust-item {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.hero-trust-item i {
+    color: var(--emas);
+    font-size: .85rem;
+}
+
+.hero-trust-divider {
+    width: 1px;
+    height: 14px;
+    background-color: rgba(255, 255, 255, .25);
+}
+
+/* Kontrol & indikator carousel tipis di kiri bawah */
+.hero-carousel-controls {
+    position: absolute;
+    bottom: 4.5rem;
+    left: 0;
+    right: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.hero-controls-inner {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .75rem;
+    pointer-events: auto;
+}
+
+.hero-indicators {
+    position: static;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.hero-indicators [data-bs-target] {
+    width: 24px;
+    height: 3px;
+    border: 0;
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, .38);
+    opacity: 1;
+    margin: 0;
+    transition: width .3s ease, background-color .3s ease;
+}
+
+.hero-indicators .active {
+    width: 40px;
+    background-color: var(--emas);
+}
+
+.hero-nav-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .4);
+    background: rgba(14, 37, 32, .45);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .78rem;
+    transition: border-color .2s ease, background-color .2s ease, color .2s ease;
+}
+
+.hero-nav-btn:hover {
+    border-color: var(--emas);
+    background-color: var(--emas);
+    color: #fff;
+}
+
+/* Kotak Pencarian Cek Kamar (melayang di tepi bawah hero) */
+.hero-booking-bar {
+    position: relative;
+    z-index: 6;
+    margin-top: -3.6rem;
+    padding-bottom: 1.5rem;
+}
+
+.hero-booking-card {
+    background: #fff;
+    border: 1px solid #e6dfce;
+    border-top: 3px solid var(--emas);
+    border-radius: 8px;
+    box-shadow: 0 14px 36px rgba(14, 37, 32, .12);
+    padding: 1.5rem 1.75rem;
+}
+
+.hero-field-label {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    font-family: 'Jost', sans-serif;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--hijau);
+    margin-bottom: .45rem;
+}
+
+.hero-field-label i {
+    color: var(--emas);
+    font-size: .8rem;
+}
+
+.hero-booking-card .form-control,
+.hero-booking-card .form-select {
+    height: 48px;
+    font-size: .95rem;
+    border: 1px solid #dcd3bf;
+    border-radius: 5px;
+    color: var(--hijau);
+    background-color: #fcfaf6;
+}
+
+.hero-booking-card .form-control:focus,
+.hero-booking-card .form-select:focus {
+    border-color: var(--emas);
+    background-color: #fff;
+    box-shadow: 0 0 0 .2rem rgba(201, 164, 92, .25);
+}
+
+.btn-hero-search {
+    height: 48px;
+    font-size: .84rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+}
+
+/* Responsif Tablet & HP */
+@media (max-width: 991.98px) {
+    .hero-beranda-carousel {
+        height: 68vh;
+        min-height: 500px;
+    }
+
+    .hero-carousel-controls {
+        bottom: 4.25rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .hero-beranda-carousel {
+        height: auto;
+        min-height: 480px;
+        max-height: none;
+    }
+
+    .hero-beranda-overlay {
+        position: relative;
+        padding: 4.5rem 0 4.5rem;
+        background: linear-gradient(
+            180deg,
+            rgba(14, 37, 32, .84) 0%,
+            rgba(14, 37, 32, .76) 60%,
+            rgba(14, 37, 32, .92) 100%
+        );
+    }
+
+    .hero-beranda-img {
+        position: absolute;
+        inset: 0;
+    }
+
+    .hero-beranda-subtitle {
+        font-size: .96rem;
+    }
+
+    .hero-trust-divider {
+        display: none;
+    }
+
+    .hero-carousel-controls {
+        bottom: 1.25rem;
+    }
+
+    .hero-controls-inner {
+        justify-content: flex-start;
+    }
+
+    .hero-booking-bar {
+        margin-top: 1.25rem;
+    }
+
+    .hero-booking-card {
+        padding: 1.25rem;
+    }
+}
 
 /* Kartu pencarian di hero */
 .search-card {

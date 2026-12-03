@@ -5,85 +5,124 @@
 @section('content')
 
 <!-- Carousel Start -->
-<div class="container-fluid p-0 mb-5">
-    <div id="header-carousel" class="carousel slide" data-bs-ride="carousel">
+<div class="hero-beranda-wrapper">
+    <div id="header-carousel" class="carousel slide carousel-fade hero-beranda-carousel" data-bs-ride="carousel" data-bs-interval="6000" data-bs-pause="hover">
         <div class="carousel-inner">
             <div class="carousel-item active">
-                <img class="w-100" src="{{ asset('assets/img/foto latar.jpg') }}" alt="Image">
-                <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
-                    <div class="p-3" style="max-width: 700px;">
-                        <h6 class="section-title text-white text-uppercase mb-3 animated slideInDown">Hotel Archata</h6>
-                        <h1 class="display-3 text-white mb-4 animated slideInDown">Temukan Hotel Mewah Pilihan Anda</h1>
-                        <a href="{{ route('kamar') }}" class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft">Lihat Kamar</a>
-                        <a href="{{ route('booking') }}" class="btn btn-light py-md-3 px-md-5 animated slideInRight">Pesan Kamar</a>
+                <img class="hero-beranda-img" src="{{ asset('assets/img/carousel-1.jpg') }}" alt="Lobi dan Arsitektur Mewah Hotel Archata Pekanbaru">
+                <div class="hero-beranda-overlay">
+                    <div class="container">
+                        <div class="hero-beranda-content wow fadeInUp" data-wow-delay="0.1s">
+                            <span class="hero-beranda-eyebrow">Selamat Datang di Hotel Archata</span>
+                            <h1 class="hero-beranda-title">Ketenangan &amp; Kemewahan <em>Pilihan Anda</em></h1>
+                            <p class="hero-beranda-subtitle">
+                                Nikmati kenyamanan menginap di jantung kota Pekanbaru dengan pelayanan hangat dan reservasi online yang cepat.
+                            </p>
+                            <div class="hero-beranda-actions">
+                                <a href="{{ route('kamar') }}" class="btn btn-hero-primary">Lihat Kamar</a>
+                                <a href="{{ route('booking') }}" class="btn btn-hero-ghost">Pesan Kamar</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+
             <div class="carousel-item">
-                <img class="w-100" src="{{ asset('assets/img/carousel-2.jpg') }}" alt="Image">
-                <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
-                    <div class="p-3" style="max-width: 700px;">
-                        <h6 class="section-title text-white text-uppercase mb-3 animated slideInDown">Hotel Archata</h6>
-                        <h1 class="display-3 text-white mb-4 animated slideInDown">Nyaman, Aman, dan Profesional</h1>
-                        <a href="{{ route('kamar') }}" class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft">Lihat Kamar</a>
-                        <a href="{{ route('booking') }}" class="btn btn-light py-md-3 px-md-5 animated slideInRight">Pesan Kamar</a>
+                <img class="hero-beranda-img" src="{{ asset('assets/img/carousel-2.jpg') }}" alt="Suasana Kamar dan Fasilitas Eksklusif Hotel Archata">
+                <div class="hero-beranda-overlay">
+                    <div class="container">
+                        <div class="hero-beranda-content">
+                            <span class="hero-beranda-eyebrow">Selamat Datang di Hotel Archata</span>
+                            <h1 class="hero-beranda-title">Pengalaman Menginap <em>Tak Terlupakan</em></h1>
+                            <p class="hero-beranda-subtitle">
+                                Kamar elegan, hidangan istimewa, dan akses mudah ke pusat bisnis maupun bandara untuk perjalanan Anda.
+                            </p>
+                            <div class="hero-beranda-actions">
+                                <a href="{{ route('kamar') }}" class="btn btn-hero-primary">Lihat Kamar</a>
+                                <a href="{{ route('booking') }}" class="btn btn-hero-ghost">Pesan Kamar</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        <button class="carousel-control-prev" type="button" data-bs-target="#header-carousel" data-bs-slide="prev">
-            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Previous</span>
-        </button>
-        <button class="carousel-control-next" type="button" data-bs-target="#header-carousel" data-bs-slide="next">
-            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Next</span>
-        </button>
+
+        {{-- Indikator garis tipis emas & tombol panah kecil --}}
+        <div class="hero-carousel-controls">
+            <div class="container">
+                <div class="hero-controls-inner">
+                    <div class="carousel-indicators hero-indicators">
+                        <button type="button" data-bs-target="#header-carousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                        <button type="button" data-bs-target="#header-carousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                    </div>
+                    <button class="hero-nav-btn" type="button" data-bs-target="#header-carousel" data-bs-slide="prev" aria-label="Slide sebelumnya">
+                        <i class="fa fa-chevron-left"></i>
+                    </button>
+                    <button class="hero-nav-btn" type="button" data-bs-target="#header-carousel" data-bs-slide="next" aria-label="Slide berikutnya">
+                        <i class="fa fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 <!-- Carousel End -->
+            
 
 
 <!-- Booking Start -->
-<div id="booking" class="container-fluid booking pb-5 wow fadeIn" data-wow-delay="0.1s">
+<div id="booking" class="hero-booking-bar wow fadeInUp" data-wow-delay="0.2s">
     <div class="container">
-        <div class="bg-white shadow" style="padding: 35px;">
+        <div class="hero-booking-card">
             <form action="{{ route('booking') }}" method="GET">
-                <div class="row g-2">
-                    <div class="col-md-10">
-                        <div class="row g-2">
-                            <div class="col-md-3">
-                                <div class="date" id="date1" data-target-input="nearest">
-                                    <input type="text" name="check_in" class="form-control datetimepicker-input"
-                                        placeholder="Check in" data-target="#date1" data-toggle="datetimepicker" />
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="date" id="date2" data-target-input="nearest">
-                                    <input type="text" name="check_out" class="form-control datetimepicker-input"
-                                        placeholder="Check out" data-target="#date2" data-toggle="datetimepicker" />
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <select name="dewasa" class="form-select">
-                                    <option selected>Dewasa</option>
-                                    <option value="1">1 Dewasa</option>
-                                    <option value="2">2 Dewasa</option>
-                                    <option value="3">3 Dewasa</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <select name="anak" class="form-select">
-                                    <option selected>Anak</option>
-                                    <option value="1">1 Anak</option>
-                                    <option value="2">2 Anak</option>
-                                    <option value="3">3 Anak</option>
-                                </select>
-                            </div>
-                        </div>
+                <div class="row g-3 align-items-end">
+                    <div class="col-lg-3 col-md-6 col-6">
+                        <label for="hero_check_in" class="hero-field-label">
+                            <i class="fa fa-calendar-alt"></i> Check-in
+                        </label>
+                        <input type="date"
+                               id="hero_check_in"
+                               name="check_in"
+                               class="form-control"
+                               value="{{ date('Y-m-d') }}"
+                               min="{{ date('Y-m-d') }}">
                     </div>
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-primary w-100">Cek Kamar</button>
+                    <div class="col-lg-3 col-md-6 col-6">
+                        <label for="hero_check_out" class="hero-field-label">
+                            <i class="fa fa-calendar-check"></i> Check-out
+                        </label>
+                        <input type="date"
+                               id="hero_check_out"
+                               name="check_out"
+                               class="form-control"
+                               value="{{ date('Y-m-d', strtotime('+1 day')) }}"
+                               min="{{ date('Y-m-d', strtotime('+1 day')) }}">
+                    </div>
+                    <div class="col-lg-2 col-md-6 col-6">
+                        <label for="hero_dewasa" class="hero-field-label">
+                            <i class="fa fa-user"></i> Dewasa
+                        </label>
+                        <select id="hero_dewasa" name="dewasa" class="form-select">
+                            <option value="1">1 Dewasa</option>
+                            <option value="2" selected>2 Dewasa</option>
+                            <option value="3">3 Dewasa</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-6 col-6">
+                        <label for="hero_anak" class="hero-field-label">
+                            <i class="fa fa-child"></i> Anak
+                        </label>
+                        <select id="hero_anak" name="anak" class="form-select">
+                            <option value="0" selected>Tanpa Anak</option>
+                            <option value="1">1 Anak</option>
+                            <option value="2">2 Anak</option>
+                            <option value="3">3 Anak</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-12">
+                        <button type="submit" class="btn btn-primary btn-hero-search w-100">
+                            Cek Kamar <i class="fa fa-arrow-right"></i>
+                        </button>
                     </div>
                 </div>
             </form>
@@ -215,59 +254,76 @@
             <h1 class="mb-5">Jelajahi <span class="text-primary text-uppercase">Layanan</span> Kami</h1>
         </div>
 
+        <div class="row g-4">
+            @php
+                $layanan = [
+                    [
+                        'ikon'  => 'fa-glass-cheers',
+                        'nama'  => 'Ballroom',
+                        'delay' => '0.1s',
+                        'anchor'=> 'ballroom',
+                        'desc'  => 'Ruang perjamuan dan pertemuan eksklusif untuk pernikahan, seminar, maupun acara istimewa Anda.',
+                    ],
+                    [
+                        'ikon'  => 'fa-utensils',
+                        'nama'  => 'Restoran',
+                        'delay' => '0.2s',
+                        'anchor'=> 'restoran',
+                        'desc'  => 'Menyajikan hidangan lokal dan internasional dengan bahan segar pilihan dan pelayanan hangat.',
+                    ],
+                    [
+                        'ikon'  => 'fa-spa',
+                        'nama'  => 'Spa',
+                        'delay' => '0.3s',
+                        'anchor'=> 'spa',
+                        'desc'  => 'Nikmati perawatan tubuh, pijat aromaterapi, dan relaksasi di lingkungan yang tenang dan damai.',
+                    ],
+                    [
+                        'ikon'  => 'fa-swimmer',
+                        'nama'  => 'Kolam Renang',
+                        'delay' => '0.4s',
+                        'anchor'=> 'kolam-renang',
+                        'desc'  => 'Berenang dengan suasana tenang dan pemandangan taman tropis yang memanjakan mata.',
+                    ],
+                ];
+            @endphp
 
-              <div class="row g-4">
-    @php
-        $layanan = [
-            [
-                'ikon'  => 'fa-glass-cheers',
-                'nama'  => 'Ballroom',
-                'delay' => '0.1s',
-                'anchor'=> 'ballroom',
-                'desc'  => 'Ruang perjamuan dan pertemuan eksklusif untuk pernikahan, seminar, maupun acara istimewa Anda.',
-            ],
-            [
-                'ikon'  => 'fa-utensils',
-                'nama'  => 'Restoran',
-                'delay' => '0.2s',
-                'anchor'=> 'restoran',
-                'desc'  => 'Menyajikan hidangan lokal dan internasional dengan bahan segar pilihan dan pelayanan hangat.',
-            ],
-            [
-                'ikon'  => 'fa-spa',
-                'nama'  => 'Spa',
-                'delay' => '0.3s',
-                'anchor'=> 'spa',
-                'desc'  => 'Nikmati perawatan tubuh, pijat aromaterapi, dan relaksasi di lingkungan yang tenang dan damai.',
-            ],
-            [
-                'ikon'  => 'fa-swimmer',
-                'nama'  => 'Kolam Renang',
-                'delay' => '0.4s',
-                'anchor'=> 'kolam-renang',
-                'desc'  => 'Berenang dengan suasana tenang dan pemandangan taman tropis yang memanjakan mata.',
-            ],
-        ];
-    @endphp
-
-   @foreach($layanan as $item)
-    <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="{{ $item['delay'] }}">
-        <a class="service-item rounded" href="{{ route('layanan') }}#{{ $item['anchor'] }}">
-            <div class="service-icon bg-transparent border rounded p-1">
-                <div class="w-100 h-100 border rounded d-flex align-items-center justify-content-center">
-                    <i class="fa {{ $item['ikon'] }} fa-2x text-primary"></i>
-                </div>
+            @foreach($layanan as $item)
+            <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="{{ $item['delay'] }}">
+                <a class="service-item rounded" href="{{ route('layanan') }}#{{ $item['anchor'] }}">
+                    <div class="service-icon bg-transparent border rounded p-1">
+                        <div class="w-100 h-100 border rounded d-flex align-items-center justify-content-center">
+                            <i class="fa {{ $item['ikon'] }} fa-2x text-primary"></i>
+                        </div>
+                    </div>
+                    <h5 class="mb-3">{{ $item['nama'] }}</h5>
+                    <p class="text-body mb-0">{{ $item['desc'] }}</p>
+                </a>
             </div>
-            <h5 class="mb-3">{{ $item['nama'] }}</h5>
-            <p class="text-body mb-0">{{ $item['desc'] }}</p>
-        </a>
-    </div>
-    @endforeach
-</div>
-
+            @endforeach
         </div>
     </div>
 </div>
 <!-- Service End -->
+
+<script>
+    (function () {
+        const heroCheckIn = document.getElementById('hero_check_in');
+        const heroCheckOut = document.getElementById('hero_check_out');
+
+        if (heroCheckIn && heroCheckOut) {
+            heroCheckIn.addEventListener('change', function () {
+                if (!this.value) return;
+                const besok = new Date(this.value + 'T00:00:00');
+                besok.setDate(besok.getDate() + 1);
+                const minCheckout = besok.toISOString().split('T')[0];
+                heroCheckOut.min = minCheckout;
+                if (!heroCheckOut.value || heroCheckOut.value < minCheckout) {
+                    heroCheckOut.value = minCheckout;
+                }
+            });
+        }
+    })();
+</script>
 
 @endsection

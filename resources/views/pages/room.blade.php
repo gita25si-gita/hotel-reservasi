@@ -25,70 +25,54 @@
         <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
             <h6 class="section-title text-center text-primary text-uppercase">Pilihan Kamar Archata</h6>
             <h1 class="mb-3">Jelajahi <span class="text-primary text-uppercase">Kamar & Suite</span> Kami</h1>
-            <p class="text-muted mx-auto mb-4" style="max-width: 650px;">
+            <p class="text-muted mx-auto mb-5" style="max-width: 650px;">
                 Setiap kamar di Hotel Archata dirancang untuk menghadirkan kenyamanan mewah di Pekanbaru dengan fasilitas lengkap dan pelayanan pribadi.
             </p>
-
-            {{-- Tombol pemicu tanggal (tertutup secara default, baru terbuka jika diklik) --}}
-            <button class="btn btn-white border shadow-sm rounded-pill px-4 py-2 mb-4 d-inline-flex align-items-center gap-3" type="button" data-bs-toggle="collapse" data-bs-target="#panelCekTanggal" aria-expanded="false" aria-controls="panelCekTanggal">
-                <span class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
-                    <i class="fa fa-calendar-alt"></i>
-                </span>
-                <span class="fw-semibold text-dark">Periksa Ketersediaan Tanggal</span>
-                <i class="fa fa-chevron-down small text-muted"></i>
-            </button>
         </div>
-
-        {{-- Panel Tanggal Aesthetic (Tersembunyi sampai tombol di atas diklik) --}}
-        <div class="collapse mb-5" id="panelCekTanggal">
-            <div class="card border-0 shadow rounded-4 p-4 bg-white mx-auto" style="max-width: 860px;">
-                <form action="{{ route('kamar') }}" method="GET" class="row g-3 align-items-center">
-                    <div class="col-md-4">
-                        <div class="p-3 bg-light rounded-3 border">
-                            <label class="d-block text-uppercase text-muted fw-bold mb-1" style="font-size: 0.7rem;">
-                                <i class="fa fa-sign-in-alt text-primary me-1"></i> Check-in
-                            </label>
-                            <input type="date" name="check_in" class="border-0 bg-transparent fw-semibold w-100" style="outline: none;" value="{{ request('check_in', date('Y-m-d')) }}" min="{{ date('Y-m-d') }}">
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="p-3 bg-light rounded-3 border">
-                            <label class="d-block text-uppercase text-muted fw-bold mb-1" style="font-size: 0.7rem;">
-                                <i class="fa fa-sign-out-alt text-primary me-1"></i> Check-out
-                            </label>
-                            <input type="date" name="check_out" class="border-0 bg-transparent fw-semibold w-100" style="outline: none;" value="{{ request('check_out', date('Y-m-d', strtotime('+1 day'))) }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}">
-                        </div>
-                    </div>
-                    <div class="col-md-2">
-                        <div class="p-3 bg-light rounded-3 border">
-                            <label class="d-block text-uppercase text-muted fw-bold mb-1" style="font-size: 0.7rem;">
-                                <i class="fa fa-user-friends text-primary me-1"></i> Tamu
-                            </label>
-                            <select name="tamu" class="border-0 bg-transparent fw-semibold w-100" style="outline: none;">
-                                <option value="1" {{ request('tamu') == '1' ? 'selected' : '' }}>1 Tamu</option>
-                                <option value="2" {{ request('tamu', '2') == '2' ? 'selected' : '' }}>2 Tamu</option>
-                                <option value="4" {{ request('tamu') == '4' ? 'selected' : '' }}>4 Tamu</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-primary rounded-3 w-100 py-3 fw-bold">
-                            <i class="fa fa-search me-1"></i> Cek
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        @if(request('check_in') && request('check_out'))
-            <div class="alert alert-success rounded-pill text-center mb-4 py-2 px-4 mx-auto" style="max-width: 720px;">
-                <i class="fa fa-check-circle me-2"></i>
-                Kamar tersedia untuk <strong>{{ \Carbon\Carbon::parse(request('check_in'))->format('d M Y') }}</strong> – <strong>{{ \Carbon\Carbon::parse(request('check_out'))->format('d M Y') }}</strong> ({{ request('tamu', 2) }} Tamu)
-            </div>
-        @endif
 
         <div class="row g-4">
-            @foreach($rooms->values() as $i => $room)
+            @php
+                $daftarKamar = $rooms->isNotEmpty() ? $rooms->values() : collect([
+                    (object) [
+                        'nama'       => 'Standard',
+                        'slug'       => 'standard',
+                        'harga'      => 850000,
+                        'bath'       => '1 Kamar Mandi',
+                        'bed'        => '1 King / Twin Bed',
+                        'ukuran'     => '28 m²',
+                        'kapasitas'  => '2 Dewasa',
+                        'deskripsi'  => 'Kamar elegan bernuansa hangat dengan pencahayaan lembut, tempat tidur nyaman, dan fasilitas modern untuk peristirahatan Anda.',
+                        'foto_utama' => 'assets/img/room-1.jpg',
+                        'images'     => collect(),
+                    ],
+                    (object) [
+                        'nama'       => 'Deluxe',
+                        'slug'       => 'deluxe',
+                        'harga'      => 1250000,
+                        'bath'       => '1 Kamar Mandi',
+                        'bed'        => '1 King Bed',
+                        'ukuran'     => '38 m²',
+                        'kapasitas'  => '2 Dewasa, 1 Anak',
+                        'deskripsi'  => 'Kamar lebih luas dengan balkon pribadi, area duduk santai, dan pemandangan taman tropis Hotel Archata yang menenangkan.',
+                        'foto_utama' => 'assets/img/room-2.jpg',
+                        'images'     => collect(),
+                    ],
+                    (object) [
+                        'nama'       => 'Suite',
+                        'slug'       => 'suite',
+                        'harga'      => 2800000,
+                        'bath'       => 'Bathtub & Rain Shower',
+                        'bed'        => '1 Super King Bed',
+                        'ukuran'     => '65 m²',
+                        'kapasitas'  => '3 Dewasa, 2 Anak',
+                        'deskripsi'  => 'Suite eksklusif dengan ruang tamu terpisah, bathtub mewah, akses lounge pribadi, dan layanan kamar prioritas.',
+                        'foto_utama' => 'assets/img/room-3.jpg',
+                        'images'     => collect(),
+                    ],
+                ]);
+            @endphp
+
+            @foreach($daftarKamar as $i => $room)
             @php
                 $fotoKamar = $room->foto_utama ?: ($room->images->first()->path ?? 'assets/img/room-1.jpg');
                 $srcFoto = \Illuminate\Support\Str::startsWith($fotoKamar, 'assets/')
@@ -121,7 +105,7 @@
                             <a class="btn btn-sm btn-outline-primary rounded-3 py-2 px-3 flex-fill fw-semibold" href="{{ route('kamar.detail', $room->slug) }}">
                                 Lihat Detail
                             </a>
-                            <a class="btn btn-sm btn-dark rounded-3 py-2 px-3 flex-fill fw-semibold" href="{{ route('booking', ['kamar' => $room->nama, 'check_in' => request('check_in'), 'check_out' => request('check_out')]) }}">
+                            <a class="btn btn-sm btn-dark rounded-3 py-2 px-3 flex-fill fw-semibold" href="{{ route('booking', ['kamar' => $room->nama]) }}">
                                 Pesan Sekarang
                             </a>
                         </div>
