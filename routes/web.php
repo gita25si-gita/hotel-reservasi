@@ -1,6 +1,8 @@
 <?php
 
-use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\BookingController as AdminBookingController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
@@ -32,7 +34,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/kamar', [KamarController::class, 'index'])->name('kamar');
     Route::get('/kamar/{slug}', [KamarController::class, 'show'])->name('kamar.detail');
 
-    // Reservasi, Pembayaran & Riwayat (Menggunakan BookingController asli Anda)
+    // Reservasi, Pembayaran & Riwayat (Tamu)
     Route::get('/booking', [BookingController::class, 'create'])->name('booking');
     Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
     Route::get('/booking/pembayaran', [BookingController::class, 'pembayaran'])->name('booking.pembayaran');
@@ -41,11 +43,12 @@ Route::middleware('auth')->group(function () {
 });
 
 // Group route Admin
-Route::prefix('admin')
+Route::middleware(['auth', 'admin'])
+    ->prefix('admin')
     ->name('admin.')
-    ->middleware(['auth', 'admin'])
     ->group(function () {
-        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
-        Route::patch('/bookings/{booking}/status', [AdminDashboardController::class, 'updateStatusBooking'])
-            ->name('bookings.status');
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::resource('rooms', RoomController::class);
+        Route::resource('bookings', AdminBookingController::class)->only(['index', 'show', 'destroy']);
+        Route::patch('bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])->name('bookings.updateStatus');
     });

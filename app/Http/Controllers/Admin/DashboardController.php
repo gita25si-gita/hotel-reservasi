@@ -3,33 +3,84 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
+    /**
+     * Konsep modul (P2 - Controller, P9 - Eloquent ORM & Query Builder):
+     * Menggabungkan Eloquent untuk data relasional (reservasi terbaru) dan
+     * Laravel Query Builder (DB::table + groupBy, sum, count) untuk laporan statistik.
+     */
     public function index()
     {
-        $jumlahKamar = Room::count();
+        // 1. Data Kartu Ringkasan
+        $totalKamar = Room::count();
         $totalTamu = User::where('role', 'tamu')->count();
 
-        $statistikBooking = DB::table('bookings')
-            ->selectRaw("
-                COUNT(*) as total_booking,
-                SUM(CASE WHEN status = 'Menunggu verifikasi' THEN 1 ELSE 0 END) as menunggu_verifikasi,
-                COALESCE(SUM(CASE WHEN status = 'Terkonfirmasi' THEN total ELSE 0 END), 0) as pendapatan_terkonfirmasi
-            ")
-            ->first();
+        $menungguVerifikasi = DB::table('bookings')
+            ->where('status', 'Menunggu verifikasi')
+            ->count();
+
+        $pendapatanBulanIni = (int) DB::table('bookings')
+            ->whereIn('status', ['Terkonfirmasi', 'Selesai'])
+            ->whereYear('created_at', now()->year)
+            ->whereMonth('created_at', now()->month)
+            ->sum('total');
 
         $ringkasan = [
-            'jumlah_kamar' => $jumlahKamar,
-            'menunggu_verifikasi' => (int) ($statistikBooking->menunggu_verifikasi ?? 0),
+            'total_kamar' => $totalKamar,
             'total_tamu' => $totalTamu,
-            'total_booking' => (int) ($statistikBooking->total_booking ?? 0),
-            'pendapatan_terkonfirmasi' => (int) ($statistikBooking->pendapatan_terkonfirmasi ?? 0),
+            'menunggu_verifikasi' => $menungguVerifikasi,
+            'pendapatan_bulan_ini' => $pendapatanBulanIni,
         ];
 
-        return view('admin.dashboard', compact('ringkasan'));
+        // 2. Laporan Query Builder 1: Reservasi & Pendapatan per Bulan (MySQL DATE_FORMAT)
+        $laporanPerBulan = DB::table('bookings')
+            ->select(
+                DB::raw("DATE_FORMAT(check_in, '%Y-%m') as bulan"),
+                DB::raw('COUNT(*) as jumlah_reservasi'),
+                DB::raw("COALESCE(SUM(CASE WHEN status IN ('Terkonfirmasi', 'Selesai') THEN total ELSE 0 END), 0) as total_pendapatan")
+            )
+            ->groupBy('bulan')
+            ->orderBy('bulan', 'desc')
+            ->limit(6)
+            ->get()
+            ->reverse()
+            ->values();
+
+        // 3. Laporan Query Builder 2: Pendapatan per Tipe Kamar (JOIN + groupBy + sum + count)
+        $laporanPerKamar = DB::table('rooms')
+            ->leftJoin('bookings', function ($join) {
+                $join->on('rooms.id', '=', 'bookings.room_id')
+                    ->whereIn('bookings.status', ['Terkonfirmasi', 'Selesai']);
+            })
+            ->select(
+                'rooms.id',
+                'rooms.nama',
+                'rooms.harga',
+                DB::raw('COUNT(bookings.id) as total_booking'),
+                DB::raw('COALESCE(SUM(bookings.jumlah_malam), 0) as total_malam'),
+                DB::raw('COALESCE(SUM(bookings.total), 0) as total_pendapatan')
+            )
+            ->groupBy('rooms.id', 'rooms.nama', 'rooms.harga')
+            ->orderByDesc('total_pendapatan')
+            ->get();
+
+        // 4. Daftar 5 Reservasi Terbaru (Eloquent Eager Loading)
+        $reservasiTerbaru = Booking::with(['room', 'user'])
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('admin.dashboard', compact(
+            'ringkasan',
+            'laporanPerBulan',
+            'laporanPerKamar',
+            'reservasiTerbaru'
+        ));
     }
 }
