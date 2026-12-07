@@ -6,25 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Konsep modul (P9 - Database Migration & Schema):
-     * Menambahkan tabel galeri foto kamar (room_images) serta melengkapi kolom
-     * pendukung fitur admin tanpa merusak struktur tabel sisi guest yang sudah berjalan.
-     */
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
             if (! Schema::hasColumn('users', 'avatar')) {
-                $table->string('avatar')->nullable()->after('poin');
+                $table->string('avatar')->nullable();
             }
             if (! Schema::hasColumn('users', 'google_id')) {
-                $table->string('google_id')->nullable()->unique()->after('avatar');
+                $table->string('google_id')->nullable()->unique();
             }
         });
 
         Schema::table('rooms', function (Blueprint $table) {
             if (! Schema::hasColumn('rooms', 'is_active')) {
-                $table->boolean('is_active')->default(true)->after('foto_utama');
+                $table->boolean('is_active')->default(true);
             }
         });
 
@@ -41,10 +36,10 @@ return new class extends Migration
 
         Schema::table('bookings', function (Blueprint $table) {
             if (! Schema::hasColumn('bookings', 'antar_jemput')) {
-                $table->boolean('antar_jemput')->default(false)->after('anak');
+                $table->boolean('antar_jemput')->default(false);
             }
             if (! Schema::hasColumn('bookings', 'batas_bayar')) {
-                $table->timestamp('batas_bayar')->nullable()->after('permintaan');
+                $table->timestamp('batas_bayar')->nullable();
             }
         });
     }

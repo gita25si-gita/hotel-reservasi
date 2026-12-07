@@ -5,7 +5,7 @@
 @section('content')
 
 {{-- ===== Header halaman ===== --}}
-<div class="container-fluid page-header mb-5 p-0" style="background-image: url('{{ asset('assets/img/carousel-1.jpg') }}');">
+<div class="container-fluid page-header mb-5 p-0" style="background-image: url('{{ asset('img/carousel-1.jpg') }}');">
     <div class="container-fluid page-header-inner py-5">
         <div class="container text-center pb-5">
             <h1 class="display-3 text-white mb-3 animated slideInDown">Kamar & Suite</h1>
@@ -42,7 +42,7 @@
                         'ukuran'     => '28 m²',
                         'kapasitas'  => '2 Dewasa',
                         'deskripsi'  => 'Kamar elegan bernuansa hangat dengan pencahayaan lembut, tempat tidur nyaman, dan fasilitas modern untuk peristirahatan Anda.',
-                        'foto_utama' => 'assets/img/room-1.jpg',
+                        'foto_utama' => 'img/room-1.jpg',
                         'images'     => collect(),
                     ],
                     (object) [
@@ -54,7 +54,7 @@
                         'ukuran'     => '38 m²',
                         'kapasitas'  => '2 Dewasa, 1 Anak',
                         'deskripsi'  => 'Kamar lebih luas dengan balkon pribadi, area duduk santai, dan pemandangan taman tropis Hotel Archata yang menenangkan.',
-                        'foto_utama' => 'assets/img/room-2.jpg',
+                        'foto_utama' => 'img/room-2.jpg',
                         'images'     => collect(),
                     ],
                     (object) [
@@ -66,7 +66,7 @@
                         'ukuran'     => '65 m²',
                         'kapasitas'  => '3 Dewasa, 2 Anak',
                         'deskripsi'  => 'Suite eksklusif dengan ruang tamu terpisah, bathtub mewah, akses lounge pribadi, dan layanan kamar prioritas.',
-                        'foto_utama' => 'assets/img/room-3.jpg',
+                        'foto_utama' => 'img/room-3.jpg',
                         'images'     => collect(),
                     ],
                 ]);
@@ -74,10 +74,13 @@
 
             @foreach($daftarKamar as $i => $room)
             @php
-                $fotoKamar = $room->foto_utama ?: ($room->images->first()->path ?? 'assets/img/room-1.jpg');
-                $srcFoto = \Illuminate\Support\Str::startsWith($fotoKamar, 'assets/')
+                $fotoKamar = $room->foto_utama ?: ($room->images->first()->path ?? 'img/room-1.jpg');
+                $fotoKamar = preg_replace('#^assets/#', '', ltrim($fotoKamar, '/'));
+                $srcFoto = \Illuminate\Support\Str::startsWith($fotoKamar, 'img/')
                     ? asset($fotoKamar)
-                    : asset('assets/img/' . ltrim($fotoKamar, '/'));
+                    : (\Illuminate\Support\Str::startsWith($fotoKamar, 'storage/')
+                        ? asset($fotoKamar)
+                        : asset('img/' . $fotoKamar));
             @endphp
             <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="{{ 0.1 + $i * 0.2 }}s">
                 <div class="room-item shadow-sm border rounded-4 overflow-hidden h-100 d-flex flex-column bg-white">

@@ -18,15 +18,35 @@ class DatabaseSeeder extends Seeder
         Schema::table('rooms', function (Blueprint $table) {
             if (! Schema::hasColumn('rooms', 'nama')) {
                 $table->string('nama')->nullable();
+            }
+            if (! Schema::hasColumn('rooms', 'slug')) {
                 $table->string('slug')->unique()->nullable();
+            }
+            if (! Schema::hasColumn('rooms', 'harga')) {
                 $table->unsignedInteger('harga')->default(0);
+            }
+            if (! Schema::hasColumn('rooms', 'bed')) {
                 $table->string('bed')->nullable();
+            }
+            if (! Schema::hasColumn('rooms', 'bath')) {
                 $table->string('bath')->nullable();
+            }
+            if (! Schema::hasColumn('rooms', 'ukuran')) {
                 $table->string('ukuran')->nullable();
+            }
+            if (! Schema::hasColumn('rooms', 'kapasitas')) {
                 $table->string('kapasitas')->nullable();
+            }
+            if (! Schema::hasColumn('rooms', 'deskripsi')) {
                 $table->text('deskripsi')->nullable();
+            }
+            if (! Schema::hasColumn('rooms', 'fasilitas')) {
                 $table->text('fasilitas')->nullable();
+            }
+            if (! Schema::hasColumn('rooms', 'foto_utama')) {
                 $table->string('foto_utama')->nullable();
+            }
+            if (! Schema::hasColumn('rooms', 'is_active')) {
                 $table->boolean('is_active')->default(true);
             }
         });
@@ -35,22 +55,56 @@ class DatabaseSeeder extends Seeder
         Schema::table('bookings', function (Blueprint $table) {
             if (! Schema::hasColumn('bookings', 'kode_reservasi')) {
                 $table->string('kode_reservasi')->unique()->nullable();
+            }
+            if (! Schema::hasColumn('bookings', 'user_id')) {
                 $table->foreignId('user_id')->nullable();
+            }
+            if (! Schema::hasColumn('bookings', 'room_id')) {
                 $table->foreignId('room_id')->nullable();
+            }
+            if (! Schema::hasColumn('bookings', 'nama_tamu')) {
                 $table->string('nama_tamu')->nullable();
+            }
+            if (! Schema::hasColumn('bookings', 'email')) {
                 $table->string('email')->nullable();
+            }
+            if (! Schema::hasColumn('bookings', 'no_hp')) {
                 $table->string('no_hp', 25)->nullable();
+            }
+            if (! Schema::hasColumn('bookings', 'check_in')) {
                 $table->date('check_in')->nullable();
+            }
+            if (! Schema::hasColumn('bookings', 'check_out')) {
                 $table->date('check_out')->nullable();
+            }
+            if (! Schema::hasColumn('bookings', 'jumlah_malam')) {
                 $table->unsignedInteger('jumlah_malam')->default(1);
+            }
+            if (! Schema::hasColumn('bookings', 'dewasa')) {
                 $table->unsignedInteger('dewasa')->default(2);
+            }
+            if (! Schema::hasColumn('bookings', 'anak')) {
                 $table->unsignedInteger('anak')->default(0);
+            }
+            if (! Schema::hasColumn('bookings', 'harga_per_malam')) {
                 $table->unsignedInteger('harga_per_malam')->default(0);
+            }
+            if (! Schema::hasColumn('bookings', 'biaya_antar_jemput')) {
                 $table->unsignedInteger('biaya_antar_jemput')->default(0);
+            }
+            if (! Schema::hasColumn('bookings', 'potongan_poin')) {
                 $table->unsignedInteger('potongan_poin')->default(0);
+            }
+            if (! Schema::hasColumn('bookings', 'total')) {
                 $table->unsignedInteger('total')->default(0);
+            }
+            if (! Schema::hasColumn('bookings', 'status')) {
                 $table->string('status', 40)->default('Menunggu pembayaran');
+            }
+            if (! Schema::hasColumn('bookings', 'bukti_bayar')) {
                 $table->string('bukti_bayar')->nullable();
+            }
+            if (! Schema::hasColumn('bookings', 'permintaan')) {
                 $table->text('permintaan')->nullable();
             }
         });
@@ -78,7 +132,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Data Tipe Kamar Archata (langsung via DB::table agar bebas error casting)
+        // 2. Data Tipe Kamar Archata (sesuai folder public/assets/img/)
         $kamarList = [
             [
                 'nama' => 'Archata Deluxe Garden',
@@ -90,7 +144,7 @@ class DatabaseSeeder extends Seeder
                 'kapasitas' => '2 Dewasa',
                 'deskripsi' => 'Kamar elegan bernuansa tropis dengan pemandangan taman hijau yang tenang.',
                 'fasilitas' => json_encode(['Wi-Fi Cepat', 'Smart TV 43"', 'AC', 'Sarapan 2 Orang', 'Pembuat Kopi & Teh']),
-                'foto_utama' => 'assets/images/room-1.jpg',
+                'foto_utama' => 'assets/img/room-1.jpg',
                 'is_active' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -105,7 +159,7 @@ class DatabaseSeeder extends Seeder
                 'kapasitas' => '2 Dewasa, 1 Anak',
                 'deskripsi' => 'Suite luas dengan ruang duduk terpisah, balkon pribadi, dan fasilitas premium.',
                 'fasilitas' => json_encode(['Wi-Fi Cepat', 'Smart TV 55"', 'Bathtub', 'Balkon Pribadi', 'Sarapan 2 Orang', 'Mini Bar']),
-                'foto_utama' => 'assets/images/room-2.jpg',
+                'foto_utama' => 'assets/img/room-2.jpg',
                 'is_active' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -120,7 +174,7 @@ class DatabaseSeeder extends Seeder
                 'kapasitas' => '4 Dewasa',
                 'deskripsi' => 'Pilihan ideal untuk liburan keluarga dengan dua tempat tidur besar dan ruang keluarga.',
                 'fasilitas' => json_encode(['Wi-Fi Cepat', '2 Smart TV', 'Ruang Keluarga', 'Sarapan 4 Orang', 'Balkon Luas']),
-                'foto_utama' => 'assets/images/room-3.jpg',
+                'foto_utama' => 'assets/img/room-3.jpg',
                 'is_active' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -132,6 +186,21 @@ class DatabaseSeeder extends Seeder
         }
 
         $rooms = Room::all();
+
+        // 2B. Isi Galeri Foto Kamar (room_images)
+        foreach ($rooms as $room) {
+            if ($room->foto_utama) {
+                DB::table('room_images')->updateOrInsert(
+                    ['room_id' => $room->id, 'urutan' => 1],
+                    [
+                        'path' => $room->foto_utama,
+                        'caption' => $room->nama,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]
+                );
+            }
+        }
 
         // 3. Data Reservasi Dummy untuk Dashboard & Pengujian Admin
         $statuses = ['Menunggu verifikasi', 'Terkonfirmasi', 'Selesai', 'Menunggu pembayaran', 'Ditolak'];
