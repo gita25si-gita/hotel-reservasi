@@ -136,13 +136,15 @@
         'Akses Lounge'          => 'fa-crown',
     ];
 
-    $rawFoto = $kamar->foto_utama ?: ($kamar->images->first()->path ?? 'img/room-1.jpg');
-    $rawFoto = preg_replace('#^assets/#', '', ltrim($rawFoto, '/'));
-    $srcFotoUtama = \Illuminate\Support\Str::startsWith($rawFoto, 'img/')
-        ? asset($rawFoto)
-        : (\Illuminate\Support\Str::startsWith($rawFoto, 'storage/')
-            ? asset($rawFoto)
-            : asset('img/' . $rawFoto));
+    $resolveFoto = function ($path) {
+        $path = ltrim($path ?: 'assets/img/room-1.jpg', '/');
+        if (!\Illuminate\Support\Str::startsWith($path, ['assets/', 'storage/'])) {
+            $path = 'assets/' . (\Illuminate\Support\Str::startsWith($path, 'img/') ? $path : 'img/' . $path);
+        }
+        return asset($path);
+    };
+
+    $srcFotoUtama = $resolveFoto($kamar->foto_utama ?: ($kamar->images->first()->path ?? null));
 
     $fasilitasRaw = $kamar->fasilitas ?? [];
     if (is_string($fasilitasRaw)) {
@@ -191,12 +193,7 @@
                 <div class="row g-3 mb-4">
                     @foreach($kamar->images as $img)
                         @php
-                            $pathImg = preg_replace('#^assets/#', '', ltrim($img->path ?? 'img/room-1.jpg', '/'));
-                            $srcGallery = \Illuminate\Support\Str::startsWith($pathImg, 'img/')
-                                ? asset($pathImg)
-                                : (\Illuminate\Support\Str::startsWith($pathImg, 'storage/')
-                                    ? asset($pathImg)
-                                    : asset('img/' . $pathImg));
+                            $srcGallery = $resolveFoto($img->path ?? null);
                         @endphp
                         <div class="col-4 col-md-3">
                             <img src="{{ $srcGallery }}" alt="{{ $img->caption ?? $kamar->nama }}" class="img-fluid rounded-3 shadow-sm w-100" style="height: 110px; object-fit: cover;">

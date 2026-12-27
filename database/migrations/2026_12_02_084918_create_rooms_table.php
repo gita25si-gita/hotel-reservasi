@@ -6,20 +6,24 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('rooms', function (Blueprint $table) {
             $table->id();
+            $table->string('nama');
+            $table->string('slug')->unique();
+            $table->unsignedInteger('harga');
+            $table->string('bed');
+            $table->string('bath');
+            $table->string('ukuran');
+            $table->string('kapasitas');
+            $table->text('deskripsi');
+            $table->json('fasilitas')->nullable();
+            $table->string('foto_utama')->nullable();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('rooms');
