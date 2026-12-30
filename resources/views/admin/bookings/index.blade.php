@@ -14,7 +14,7 @@
         <div class="col-md-4">
             <select name="status" class="form-select">
                 <option value="">— Semua Status —</option>
-                @foreach(['Menunggu pembayaran', 'Menunggu verifikasi', 'Terkonfirmasi', 'Selesai', 'Ditolak'] as $st)
+                @foreach(['Menunggu pembayaran', 'Menunggu verifikasi', 'Terkonfirmasi', 'Selesai', 'Ditolak', 'Dibatalkan'] as $st)
                     <option value="{{ $st }}" {{ request('status') === $st ? 'selected' : '' }}>{{ $st }}</option>
                 @endforeach
             </select>
@@ -58,27 +58,41 @@
                     </td>
                     <td class="fw-semibold">Rp {{ number_format($booking->total, 0, ',', '.') }}</td>
                     <td>
-                        @php
-                            $badgeClass = match($booking->status) {
-                                'Menunggu verifikasi' => 'bg-warning text-dark',
-                                'Terkonfirmasi' => 'bg-success',
-                                'Selesai' => 'bg-primary',
-                                'Ditolak' => 'bg-danger',
-                                default => 'bg-secondary',
-                            };
-                        @endphp
-                        <span class="badge {{ $badgeClass }}">{{ $booking->status }}</span>
+                        <span class="badge {{ $booking->badgeClass() }}">{{ $booking->status }}</span>
                     </td>
                     <td class="text-end">
-                        <form action="{{ route('admin.bookings.updateStatus', $booking) }}" method="POST" class="d-inline-flex gap-1">
-                            @csrf
-                            @method('PATCH')
-                            <select name="status" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
-                                @foreach(['Menunggu pembayaran', 'Menunggu verifikasi', 'Terkonfirmasi', 'Selesai', 'Ditolak'] as $st)
-                                    <option value="{{ $st }}" {{ $booking->status === $st ? 'selected' : '' }}>{{ $st }}</option>
-                                @endforeach
-                            </select>
-                        </form>
+                        @if($booking->status === 'Menunggu verifikasi')
+                            @if($booking->bukti_bayar)
+                                <a href="{{ asset('assets/bukti_bayar/' . basename($booking->bukti_bayar)) }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-image me-1"></i>Bukti
+                                </a>
+                            @endif
+                            <form action="{{ route('admin.bookings.verifikasi', $booking) }}" method="POST" class="d-inline">
+                                @csrf @method('PATCH')
+                                <input type="hidden" name="aksi" value="terima">
+                                <button class="btn btn-sm btn-success" onclick="return confirm('Verifikasi pembayaran {{ $booking->kode_reservasi }}?')">
+                                    <i class="bi bi-check-lg me-1"></i>Terima
+                                </button>
+                            </form>
+                            <form action="{{ route('admin.bookings.verifikasi', $booking) }}" method="POST" class="d-inline">
+                                @csrf @method('PATCH')
+                                <input type="hidden" name="aksi" value="tolak">
+                                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Tolak bukti pembayaran {{ $booking->kode_reservasi }}?')">
+                                    <i class="bi bi-x-lg me-1"></i>Tolak
+                                </button>
+                            </form>
+                        @else
+                            <small class="text-muted d-block mb-1">
+                                @switch($booking->status)
+                                    @case('Menunggu pembayaran') Menunggu tamu membayar @break
+                                    @case('Terkonfirmasi') Otomatis selesai setelah check-out @break
+                                    @case('Selesai') Check-out selesai @break
+                                    @case('Ditolak') Menunggu tamu unggah ulang @break
+                                    @default Batal otomatis (lewat batas bayar)
+                                @endswitch
+                            </small>
+                        @endif
+                        <a href="{{ route('admin.bookings.show', $booking) }}" class="btn btn-sm btn-outline-primary">Detail</a>
                     </td>
                 </tr>
                 @empty

@@ -21,6 +21,8 @@ class DashboardController extends Controller
      */
     public function index(Request $request)
     {
+        Booking::syncStatuses();
+
         $request->validate(['bulan' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/']]);
         $periode = Carbon::createFromFormat('Y-m-d', ($request->input('bulan') ?: now()->format('Y-m')) . '-01')->startOfMonth();
 

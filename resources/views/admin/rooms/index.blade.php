@@ -29,7 +29,7 @@
                 <tr>
                     <td class="fw-semibold">{{ $room->nama }}</td>
                     <td>Rp {{ number_format($room->harga, 0, ',', '.') }}</td>
-                    <td>{{ $room->kapasitas ?? '-' }} Tamu</td>
+                    <td>{{ $room->kapasitas ?? '-' }}<small class="text-muted d-block">{{ $room->stok ?? '-' }} unit</small></td>
                     <td>
                         @if($room->rating_rata)
                             <i class="bi bi-star-fill" style="color: var(--archata-gold);"></i>

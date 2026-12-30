@@ -42,7 +42,7 @@
 
             @php
                 $kamarTerpilih = old('kamar', request('kamar'));
-                $saldoPoinUser = auth()->check() ? (int) (auth()->user()->poin ?? 500) : 500;
+                $saldoPoinUser = auth()->check() ? (int) (auth()->user()->poin ?? 0) : 0;
             @endphp
 
             <form action="{{ route('booking.store') }}" method="POST" id="form-booking">
@@ -172,30 +172,23 @@
                             <label for="kamar" class="booking-label">Tipe Kamar <span class="text-danger">*</span></label>
                             <select class="form-select hitung-total @error('kamar') is-invalid @enderror" id="kamar" name="kamar" required>
                                 <option value="" disabled {{ empty($kamarTerpilih) ? 'selected' : '' }}>-- Pilih tipe kamar --</option>
-                                <option value="Standard"
-                                        data-harga="850000"
-                                        data-nama="Kamar Standard"
-                                        data-kapasitas="Maksimal 2 Dewasa • 28 m² • Pemandangan Taman"
-                                        data-foto="{{ asset('assets/img/room-1.jpg') }}"
-                                        {{ $kamarTerpilih === 'Standard' ? 'selected' : '' }}>
-                                    Standard — Rp 850.000 / malam
-                                </option>
-                                <option value="Deluxe"
-                                        data-harga="1250000"
-                                        data-nama="Kamar Deluxe"
-                                        data-kapasitas="Maksimal 2 Dewasa & 1 Anak • 38 m² • Balkon Pribadi"
-                                        data-foto="{{ asset('assets/img/room-2.jpg') }}"
-                                        {{ $kamarTerpilih === 'Deluxe' ? 'selected' : '' }}>
-                                    Deluxe — Rp 1.250.000 / malam
-                                </option>
-                                <option value="Suite"
-                                        data-harga="2800000"
-                                        data-nama="Suite Eksekutif"
-                                        data-kapasitas="Maksimal 3 Dewasa & 2 Anak • 65 m² • Ruang Tamu & Bathtub"
-                                        data-foto="{{ asset('assets/img/room-3.jpg') }}"
-                                        {{ $kamarTerpilih === 'Suite' ? 'selected' : '' }}>
-                                    Suite Eksekutif — Rp 2.800.000 / malam
-                                </option>
+                                @foreach($rooms as $room)
+                                    @php
+                                        $fotoRoom = ltrim($room->foto_utama ?: 'assets/img/room-1.jpg', '/');
+                                        if (!\Illuminate\Support\Str::startsWith($fotoRoom, ['assets/', 'storage/'])) {
+                                            $fotoRoom = 'assets/' . (\Illuminate\Support\Str::startsWith($fotoRoom, 'img/') ? $fotoRoom : 'img/' . $fotoRoom);
+                                        }
+                                        $dipilih = $kamarTerpilih === $room->nama || $kamarTerpilih === $room->slug;
+                                    @endphp
+                                    <option value="{{ $room->nama }}"
+                                            data-harga="{{ $room->harga }}"
+                                            data-nama="{{ $room->nama }}"
+                                            data-kapasitas="{{ collect([$room->kapasitas, $room->ukuran, $room->bed])->filter()->implode(' • ') }}"
+                                            data-foto="{{ asset($fotoRoom) }}"
+                                            {{ $dipilih ? 'selected' : '' }}>
+                                        {{ $room->nama }} — Rp {{ number_format($room->harga, 0, ',', '.') }} / malam
+                                    </option>
+                                @endforeach
                             </select>
                             @error('kamar')
                                 <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -229,9 +222,34 @@
                         <span class="booking-step-badge">3</span>
                         <div>
                             <h2 class="booking-section-title">Layanan Tambahan</h2>
-                            <p class="booking-section-subtitle">Fasilitas penjemputan eksklusif dari dan menuju bandara</p>
+                            <p class="booking-section-subtitle">Pilih fasilitas tambahan dan layanan penjemputan dari dan menuju bandara</p>
                         </div>
                     </div>
+
+                    @if($addons->isNotEmpty())
+                        @foreach($addons as $addon)
+                            <label class="booking-option-card addon-card" for="addon-{{ $addon->id }}">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div class="d-flex align-items-start gap-3">
+                                        <input class="form-check-input booking-option-checkbox hitung-total addon-check"
+                                               type="checkbox"
+                                               id="addon-{{ $addon->id }}"
+                                               name="addons[]"
+                                               value="{{ $addon->id }}"
+                                               data-nama="{{ $addon->nama }}"
+                                               data-harga="{{ $addon->harga }}"
+                                               data-satuan="{{ $addon->satuan }}"
+                                               {{ in_array($addon->id, (array) old('addons', [])) ? 'checked' : '' }}>
+                                        <div>
+                                            <span class="booking-option-title">{{ $addon->nama }}</span>
+                                            <span class="booking-option-desc">{{ $addon->deskripsi ?: 'Fasilitas tambahan Hotel Archata.' }}</span>
+                                        </div>
+                                    </div>
+                                    <span class="booking-saldo-badge">Rp {{ number_format($addon->harga, 0, ',', '.') }} / {{ $addon->satuan === 'per malam' ? 'malam' : 'sekali' }}</span>
+                                </div>
+                            </label>
+                        @endforeach
+                    @endif
 
                     <label class="booking-option-card" id="card-antar-jemput" for="antar_jemput">
                         <div class="d-flex justify-content-between align-items-start gap-3">
@@ -334,6 +352,7 @@
                             <span id="label-kamar">Kamar</span>
                             <span class="fw-medium" id="harga-kamar"></span>
                         </div>
+                        <div id="rows-addons"></div>
                         <div class="summary-row d-none" id="row-jemput">
                             <span>Antar jemput bandara</span>
                             <span class="fw-medium" id="harga-jemput"></span>
@@ -453,7 +472,29 @@
             }
 
             const subtotalKamar = hargaPerMalam * jumlahMalam;
-            const totalKotor = subtotalKamar + (pakaiJemput ? BIAYA_JEMPUT : 0);
+            // Fasilitas tambahan yang dicentang
+            let subtotalAddon = 0;
+            const rowsAddons = document.getElementById('rows-addons');
+            rowsAddons.innerHTML = '';
+            document.querySelectorAll('.addon-check').forEach(function (cb) {
+                cb.closest('.booking-option-card').classList.toggle('is-checked', cb.checked);
+                if (!cb.checked) { return; }
+                const pengali = cb.dataset.satuan === 'per malam' ? jumlahMalam : 1;
+                const subtotal = parseInt(cb.dataset.harga, 10) * pengali;
+                subtotalAddon += subtotal;
+                const baris = document.createElement('div');
+                baris.className = 'summary-row';
+                const label = document.createElement('span');
+                label.textContent = cb.dataset.nama + (pengali > 1 ? ' (' + pengali + ' malam)' : '');
+                const nilai = document.createElement('span');
+                nilai.className = 'fw-medium';
+                nilai.textContent = formatRupiah(subtotal);
+                baris.appendChild(label);
+                baris.appendChild(nilai);
+                rowsAddons.appendChild(baris);
+            });
+
+            const totalKotor = subtotalKamar + subtotalAddon + (pakaiJemput ? BIAYA_JEMPUT : 0);
             const totalAkhir = Math.max(0, totalKotor - (pakaiPoin ? POTONGAN_POIN : 0));
 
             document.getElementById('label-kamar').textContent =

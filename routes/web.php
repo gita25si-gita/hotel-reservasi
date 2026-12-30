@@ -55,7 +55,7 @@ Route::middleware(['auth', 'admin'])
         Route::patch('rooms/{room}/status', [RoomController::class, 'toggleStatus'])->name('rooms.toggleStatus');
         Route::resource('rooms', RoomController::class);
         Route::resource('bookings', AdminBookingController::class)->only(['index', 'show', 'destroy']);
-        Route::patch('bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])->name('bookings.updateStatus');
+        Route::patch('bookings/{booking}/verifikasi', [AdminBookingController::class, 'verifikasi'])->name('bookings.verifikasi');
 
         // Fasilitas tambahan
         Route::patch('addons/{addon}/toggle', [AddonController::class, 'toggle'])->name('addons.toggle');

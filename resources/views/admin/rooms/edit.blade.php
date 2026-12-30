@@ -18,12 +18,26 @@
                 <input type="number" name="harga" class="form-control" value="{{ old('harga', $room->harga) }}" required>
             </div>
             <div class="col-md-4">
-                <label class="form-label">Kapasitas (Tamu)</label>
-                <input type="number" name="kapasitas" class="form-control" value="{{ old('kapasitas', $room->kapasitas) }}" required>
+                <label class="form-label">Kapasitas Tamu</label>
+                <input type="text" name="kapasitas" class="form-control" value="{{ old('kapasitas', $room->kapasitas) }}" placeholder="Contoh: 2 Dewasa, 1 Anak" required>
             </div>
             <div class="col-md-4">
                 <label class="form-label">Jumlah Stok</label>
                 <input type="number" name="stok" class="form-control" value="{{ old('stok', $room->stok) }}" required>
+            </div>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Tempat Tidur</label>
+                <input type="text" name="bed" class="form-control" value="{{ old('bed', $room->bed) }}" placeholder="1 King Bed">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Kamar Mandi</label>
+                <input type="text" name="bath" class="form-control" value="{{ old('bath', $room->bath) }}" placeholder="1 Rain Shower">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Ukuran</label>
+                <input type="text" name="ukuran" class="form-control" value="{{ old('ukuran', $room->ukuran) }}" placeholder="36 m²">
             </div>
         </div>
         <div class="mb-4">

@@ -30,7 +30,10 @@ class RoomController extends Controller
         $validated = $request->validate([
             'nama' => 'required|string|max:255',
             'harga' => 'required|numeric|min:0',
-            'kapasitas' => 'required|integer|min:1',
+            'kapasitas' => 'required|string|max:100',
+            'bed' => 'nullable|string|max:100',
+            'bath' => 'nullable|string|max:100',
+            'ukuran' => 'nullable|string|max:50',
             'stok' => 'required|integer|min:0',
             'deskripsi' => 'nullable|string',
         ]);
@@ -53,7 +56,10 @@ class RoomController extends Controller
         $validated = $request->validate([
             'nama' => 'required|string|max:255',
             'harga' => 'required|numeric|min:0',
-            'kapasitas' => 'required|integer|min:1',
+            'kapasitas' => 'required|string|max:100',
+            'bed' => 'nullable|string|max:100',
+            'bath' => 'nullable|string|max:100',
+            'ukuran' => 'nullable|string|max:50',
             'stok' => 'required|integer|min:0',
             'deskripsi' => 'nullable|string',
         ]);

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
-use App\Models\PointHistory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -13,6 +12,8 @@ class BookingController extends Controller
 {
     public function index(Request $request): View
     {
+        Booking::syncStatuses();
+
         $query = Booking::with(['room', 'user'])->latest();
 
         if ($request->filled('search')) {
@@ -35,36 +36,32 @@ class BookingController extends Controller
 
     public function show(Booking $booking): View
     {
+        Booking::syncStatuses();
+        $booking->refresh()->load('addons');
         $booking->load(['room', 'user']);
         return view('admin.bookings.show', compact('booking'));
     }
 
-    public function updateStatus(Request $request, Booking $booking): RedirectResponse
+    /**
+     * Satu-satunya aksi admin pada status: menyetujui atau menolak bukti pembayaran.
+     * Status lain berubah otomatis mengikuti aksi tamu dan tanggal menginap.
+     */
+    public function verifikasi(Request $request, Booking $booking): RedirectResponse
     {
         $validated = $request->validate([
-            'status' => 'required|in:Menunggu pembayaran,Menunggu verifikasi,Terkonfirmasi,Selesai,Ditolak',
+            'aksi' => 'required|in:terima,tolak',
         ]);
 
-        $booking->update(['status' => $validated['status']]);
-
-        // Poin reward otomatis setelah check-out (1 poin per Rp10.000), hanya sekali per reservasi
-        if ($validated['status'] === 'Selesai' && $booking->user_id) {
-            $sudahAda = PointHistory::where('booking_id', $booking->id)->where('tipe', 'masuk')->exists();
-            $poin = intdiv((int) $booking->total, 10000);
-
-            if (! $sudahAda && $poin > 0) {
-                PointHistory::create([
-                    'user_id' => $booking->user_id,
-                    'booking_id' => $booking->id,
-                    'tipe' => 'masuk',
-                    'poin' => $poin,
-                    'keterangan' => "Check-out {$booking->kode_reservasi}",
-                ]);
-                $booking->user()->increment('poin', $poin);
-            }
+        if ($booking->status !== 'Menunggu verifikasi') {
+            return back()->with('error', "Reservasi {$booking->kode_reservasi} tidak sedang menunggu verifikasi.");
         }
 
-        return back()->with('success', "Status reservasi {$booking->kode_reservasi} berhasil diperbarui menjadi {$validated['status']}.");
+        $terima = $validated['aksi'] === 'terima';
+        $booking->update(['status' => $terima ? 'Terkonfirmasi' : 'Ditolak']);
+
+        return back()->with('success', $terima
+            ? "Pembayaran {$booking->kode_reservasi} diverifikasi. Reservasi terkonfirmasi."
+            : "Pembayaran {$booking->kode_reservasi} ditolak. Tamu dapat mengunggah ulang bukti bayar.");
     }
 
     public function destroy(Booking $booking): RedirectResponse

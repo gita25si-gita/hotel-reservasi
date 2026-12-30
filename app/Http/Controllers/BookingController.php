@@ -2,18 +2,36 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Addon;
+use App\Models\Booking;
+use App\Models\BookingAddon;
+use App\Models\PointHistory;
+use App\Models\Room;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class BookingController extends Controller
 {
+    private const BIAYA_ANTAR_JEMPUT = 150000;
+    private const POIN_TUKAR = 500;
+    private const POTONGAN_POIN = 50000;
+    private const BATAS_BAYAR_JAM = 2;
+
     public function create()
     {
-        return view('pages.booking');
+        $rooms = Room::where('is_active', true)->orderBy('harga')->get();
+
+        $addons = Addon::where('is_active', true)->orderBy('nama')->get();
+
+        return view('pages.booking', compact('rooms', 'addons'));
     }
 
     public function store(Request $request)
     {
+        Booking::syncStatuses();
+
         $request->validate([
             'nama_tamu' => 'required|string|max:100',
             'email'     => 'required|email',
@@ -21,60 +39,132 @@ class BookingController extends Controller
             'check_in'  => 'required|date|after_or_equal:today',
             'check_out' => 'required|date|after:check_in',
             'kamar'     => 'required|string',
+            'dewasa'    => 'nullable|integer|min:1|max:10',
+            'anak'      => 'nullable|integer|min:0|max:10',
+            'addons'    => 'nullable|array',
+            'addons.*'  => 'integer',
         ]);
 
-        // Harga disamakan dengan daftar kamar (Standard 850k, Deluxe 1.250k, Suite 2.800k)
-        $hargaKamarList = [
-            'Standard' => 850000,
-            'Deluxe'   => 1250000,
-            'Suite'    => 2800000,
-        ];
+        $room = Room::where('is_active', true)
+            ->where(fn ($q) => $q->where('nama', $request->kamar)->orWhere('slug', $request->kamar))
+            ->first();
 
-        $hargaPerMalam = $hargaKamarList[$request->kamar] ?? 850000;
-        $jumlahMalam = Carbon::parse($request->check_in)->diffInDays(Carbon::parse($request->check_out));
-        $subtotalKamar = $hargaPerMalam * $jumlahMalam;
+        if (! $room) {
+            return back()->withInput()->withErrors(['kamar' => 'Tipe kamar tidak tersedia atau sedang dalam perawatan.']);
+        }
 
-        $biayaAntarJemput = $request->has('antar_jemput') ? 150000 : 0;
-        $potonganPoin = $request->has('tukar_poin') ? 50000 : 0;
-        $totalBayar = ($subtotalKamar + $biayaAntarJemput) - $potonganPoin;
+        $checkIn = Carbon::parse($request->check_in);
+        $checkOut = Carbon::parse($request->check_out);
+        $jumlahMalam = $checkIn->diffInDays($checkOut);
 
-        $dataBooking = [
-            'kode_reservasi'     => 'ARC-' . str_pad(rand(1, 9999), 4, '0', STR_PAD_LEFT),
-            'nama_tamu'          => $request->nama_tamu,
-            'email'              => $request->email,
-            'no_hp'              => $request->no_hp,
-            'check_in'           => $request->check_in,
-            'check_out'          => $request->check_out,
-            'jumlah_malam'       => $jumlahMalam,
-            'dewasa'             => $request->dewasa ?? 2,
-            'anak'               => $request->anak ?? 0,
-            'kamar'              => $request->kamar,
-            'harga_per_malam'    => $hargaPerMalam,
-            'subtotal_kamar'     => $subtotalKamar,
-            'antar_jemput'       => $request->has('antar_jemput'),
-            'arah_jemput'        => $request->arah_jemput,
-            'waktu_jemput'       => $request->waktu_jemput,
-            'no_penerbangan'     => $request->no_penerbangan,
-            'biaya_antar_jemput' => $biayaAntarJemput,
-            'potongan_poin'      => $potonganPoin,
-            'total_bayar'        => $totalBayar,
-            'permintaan'         => $request->permintaan,
-            'batas_bayar'        => Carbon::now()->addHours(2)->format('d M Y, H:i'),
-            'status_reservasi'   => 'Menunggu pembayaran',
-            'bukti_bayar'        => null,
-        ];
+        // Cegah pemesanan ganda pada kamar & tanggal yang sama (jika kolom stok tersedia)
+        if (Schema::hasColumn('rooms', 'stok')) {
+            $terpakai = Booking::where('room_id', $room->id)
+                ->whereIn('status', ['Menunggu pembayaran', 'Menunggu verifikasi', 'Terkonfirmasi'])
+                ->where('check_in', '<', $checkOut->toDateString())
+                ->where('check_out', '>', $checkIn->toDateString())
+                ->count();
 
-        session(['data_booking' => $dataBooking]);
+            if ($terpakai >= max(1, (int) $room->stok)) {
+                return back()->withInput()->withErrors(['kamar' => 'Kamar ini sudah penuh pada tanggal yang dipilih.']);
+            }
+        }
 
-        return redirect()->route('booking.pembayaran');
+        $user = $request->user();
+        $subtotalKamar = $room->harga * $jumlahMalam;
+        // Fasilitas tambahan: hanya yang masih aktif; harga dihitung ulang di server
+        $addonTerpilih = Addon::where('is_active', true)
+            ->whereIn('id', (array) $request->input('addons', []))
+            ->get()
+            ->map(function ($addon) use ($jumlahMalam) {
+                $pengali = $addon->satuan === 'per malam' ? $jumlahMalam : 1;
+
+                return [
+                    'addon_id' => $addon->id,
+                    'nama'     => $addon->nama,
+                    'harga'    => $addon->harga,
+                    'satuan'   => $addon->satuan,
+                    'jumlah'   => $pengali,
+                    'subtotal' => $addon->harga * $pengali,
+                ];
+            });
+        $subtotalAddon = (int) $addonTerpilih->sum('subtotal');
+
+        $biayaAntarJemput = $request->has('antar_jemput') ? self::BIAYA_ANTAR_JEMPUT : 0;
+        $tukarPoin = $request->has('tukar_poin') && (int) $user->poin >= self::POIN_TUKAR;
+        $potonganPoin = $tukarPoin ? self::POTONGAN_POIN : 0;
+        $total = max(0, $subtotalKamar + $subtotalAddon + $biayaAntarJemput - $potonganPoin);
+
+        $catatan = [];
+        if ($request->filled('permintaan')) {
+            $catatan[] = $request->permintaan;
+        }
+        if ($request->has('antar_jemput')) {
+            $catatan[] = 'Antar jemput: ' . ($request->arah_jemput ?: '-')
+                . ' | Waktu: ' . ($request->waktu_jemput ?: '-')
+                . ' | No. penerbangan/kereta: ' . ($request->no_penerbangan ?: '-');
+        }
+
+        $booking = DB::transaction(function () use ($request, $user, $room, $jumlahMalam, $biayaAntarJemput, $potonganPoin, $total, $tukarPoin, $catatan, $addonTerpilih) {
+            do {
+                $kode = 'ARC-' . str_pad((string) random_int(1, 9999), 4, '0', STR_PAD_LEFT);
+            } while (Booking::where('kode_reservasi', $kode)->exists());
+
+            $booking = Booking::create([
+                'kode_reservasi'     => $kode,
+                'user_id'            => $user->id,
+                'room_id'            => $room->id,
+                'nama_tamu'          => $request->nama_tamu,
+                'email'              => $request->email,
+                'no_hp'              => $request->no_hp,
+                'check_in'           => $request->check_in,
+                'check_out'          => $request->check_out,
+                'jumlah_malam'       => $jumlahMalam,
+                'dewasa'             => $request->dewasa ?? 2,
+                'anak'               => $request->anak ?? 0,
+                'harga_per_malam'    => $room->harga,
+                'biaya_antar_jemput' => $biayaAntarJemput,
+                'antar_jemput'       => $request->has('antar_jemput'),
+                'potongan_poin'      => $potonganPoin,
+                'total'              => $total,
+                'status'             => 'Menunggu pembayaran',
+                'permintaan'         => $catatan ? implode("\n", $catatan) : null,
+                'batas_bayar'        => now()->addHours(self::BATAS_BAYAR_JAM),
+            ]);
+
+            foreach ($addonTerpilih as $baris) {
+                BookingAddon::create($baris + ['booking_id' => $booking->id]);
+            }
+
+            if ($tukarPoin) {
+                $user->decrement('poin', self::POIN_TUKAR);
+                PointHistory::create([
+                    'user_id'    => $user->id,
+                    'booking_id' => $booking->id,
+                    'tipe'       => 'keluar',
+                    'poin'       => self::POIN_TUKAR,
+                    'keterangan' => "Ditukar untuk {$kode}",
+                ]);
+            }
+
+            return $booking;
+        });
+
+        return redirect()->route('booking.pembayaran', ['kode' => $booking->kode_reservasi]);
     }
 
-    public function pembayaran()
+    public function pembayaran(Request $request)
     {
-        $booking = session('data_booking');
+        Booking::syncStatuses();
 
-        if (!$booking) {
-            return redirect()->route('booking');
+        $booking = $this->bookingMilikUser($request, $request->query('kode'));
+
+        if (! $booking) {
+            return redirect()->route('booking.riwayat');
+        }
+
+        if (! in_array($booking->status, ['Menunggu pembayaran', 'Ditolak'])) {
+            return redirect()->route('booking.riwayat');
         }
 
         return view('pages.pembayaran', compact('booking'));
@@ -82,26 +172,33 @@ class BookingController extends Controller
 
     public function storePembayaran(Request $request)
     {
-        $booking = session('data_booking');
-
-        if (!$booking) {
-            return redirect()->route('booking');
-        }
+        Booking::syncStatuses();
 
         $request->validate([
+            'kode'             => 'required|string',
             'bukti_pembayaran' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
         ], [
             'bukti_pembayaran.required' => 'Silakan pilih file bukti transfer terlebih dahulu.',
             'bukti_pembayaran.mimes'    => 'Format file harus JPG, PNG, atau PDF.',
+            'bukti_pembayaran.max'      => 'Ukuran file maksimal 2MB.',
         ]);
 
+        $booking = $this->bookingMilikUser($request, $request->kode);
+
+        if (! $booking || ! in_array($booking->status, ['Menunggu pembayaran', 'Ditolak'])) {
+            return redirect()->route('booking.riwayat')
+                ->with('galat', 'Reservasi ini tidak dapat menerima bukti pembayaran lagi (mungkin sudah lewat batas bayar).');
+        }
+
         $file = $request->file('bukti_pembayaran');
-        $namaFile = $booking['kode_reservasi'] . '_' . time() . '.' . $file->getClientOriginalExtension();
+        $namaFile = $booking->kode_reservasi . '_' . time() . '.' . $file->getClientOriginalExtension();
         $file->move(public_path('assets/bukti_bayar'), $namaFile);
 
-        $booking['bukti_bayar'] = $namaFile;
-        $booking['status_reservasi'] = 'Menunggu verifikasi';
-        session(['data_booking' => $booking]);
+        // Status berubah otomatis: bukti terunggah -> menunggu verifikasi admin
+        $booking->update([
+            'bukti_bayar' => $namaFile,
+            'status'      => 'Menunggu verifikasi',
+        ]);
 
         return redirect()->route('booking.riwayat')->with(
             'sukses',
@@ -109,14 +206,27 @@ class BookingController extends Controller
         );
     }
 
-    public function riwayat()
+    public function riwayat(Request $request)
     {
-        $booking = session('data_booking');
+        Booking::syncStatuses();
 
-        if (!$booking) {
-            return redirect()->route('booking');
+        $bookings = Booking::with(['room', 'addons'])
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->get();
+
+        return view('pages.riwayat-reservasi', compact('bookings'));
+    }
+
+    private function bookingMilikUser(Request $request, ?string $kode): ?Booking
+    {
+        if (! $kode) {
+            return null;
         }
 
-        return view('pages.riwayat-reservasi', compact('booking'));
+        return Booking::with(['room', 'addons'])
+            ->where('user_id', $request->user()->id)
+            ->where('kode_reservasi', $kode)
+            ->first();
     }
 }
