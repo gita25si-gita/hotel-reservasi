@@ -19,7 +19,8 @@
                     <th>Nama Kamar</th>
                     <th>Harga / Malam</th>
                     <th>Kapasitas</th>
-                    <th>Stok</th>
+                    <th>Rating</th>
+                    <th>Status</th>
                     <th class="text-end">Aksi</th>
                 </tr>
             </thead>
@@ -29,8 +30,27 @@
                     <td class="fw-semibold">{{ $room->nama }}</td>
                     <td>Rp {{ number_format($room->harga, 0, ',', '.') }}</td>
                     <td>{{ $room->kapasitas ?? '-' }} Tamu</td>
-                    <td>{{ $room->stok ?? '-' }} Unit</td>
+                    <td>
+                        @if($room->rating_rata)
+                            <i class="bi bi-star-fill" style="color: var(--archata-gold);"></i>
+                            {{ number_format($room->rating_rata, 1) }}
+                            <small class="text-muted">({{ $room->jumlah_ulasan }})</small>
+                        @else
+                            <small class="text-muted">Belum ada</small>
+                        @endif
+                    </td>
+                    <td>
+                        @if($room->is_active ?? true)
+                            <span class="badge bg-success">Aktif</span>
+                        @else
+                            <span class="badge bg-warning text-dark">Perawatan</span>
+                        @endif
+                    </td>
                     <td class="text-end">
+                        <form action="{{ route('admin.rooms.toggleStatus', $room) }}" method="POST" class="d-inline">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">{{ ($room->is_active ?? true) ? 'Perawatan' : 'Aktifkan' }}</button>
+                        </form>
                         <a href="{{ route('admin.rooms.edit', $room) }}" class="btn btn-sm btn-outline-primary">Edit</a>
                         <form action="{{ route('admin.rooms.destroy', $room) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus kamar ini?')">
                             @csrf
@@ -41,7 +61,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="text-center py-4 text-muted">Belum ada data kamar.</td>
+                    <td colspan="6" class="text-center py-4 text-muted">Belum ada data kamar.</td>
                 </tr>
                 @endforelse
             </tbody>

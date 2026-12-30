@@ -81,6 +81,12 @@
             border-radius: 0.85rem;
             box-shadow: 0 2px 10px rgba(0,0,0,0.03);
         }
+        @media print {
+            .sidebar, .topbar, .no-print, .alert { display: none !important; }
+            .main-content { margin-left: 0 !important; }
+            body { background: #fff !important; }
+            .card-archata { box-shadow: none !important; border: 1px solid #ddd !important; }
+        }
         @media (max-width: 991.98px) {
             .sidebar {
                 position: static;
@@ -108,22 +114,32 @@
             <nav class="nav flex-column mt-3">
                 <a href="{{ route('admin.dashboard') }}"
                    class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                    <i class="bi bi-speedometer2"></i> Dashboard
+                    <i class="bi bi-speedometer2"></i> Ringkasan
                 </a>
-
-                @if(Route::has('admin.rooms.index'))
                 <a href="{{ route('admin.rooms.index') }}"
                    class="nav-link {{ request()->routeIs('admin.rooms.*') ? 'active' : '' }}">
-                    <i class="bi bi-door-open"></i> Kelola Kamar
+                    <i class="bi bi-door-open"></i> Kamar
                 </a>
-                @endif
-
-                @if(Route::has('admin.bookings.index'))
                 <a href="{{ route('admin.bookings.index') }}"
                    class="nav-link {{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
-                    <i class="bi bi-calendar2-check"></i> Kelola Reservasi
+                    <i class="bi bi-calendar2-check"></i> Reservasi
                 </a>
-                @endif
+                <a href="{{ route('admin.addons.index') }}"
+                   class="nav-link {{ request()->routeIs('admin.addons.*') ? 'active' : '' }}">
+                    <i class="bi bi-plus-circle"></i> Fasilitas Tambahan
+                </a>
+                <a href="{{ route('admin.reviews.index') }}"
+                   class="nav-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
+                    <i class="bi bi-star"></i> Ulasan
+                </a>
+                <a href="{{ route('admin.reports.index') }}"
+                   class="nav-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
+                    <i class="bi bi-file-earmark-bar-graph"></i> Laporan
+                </a>
+                <a href="{{ route('admin.users.index') }}"
+                   class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                    <i class="bi bi-people"></i> Pengguna
+                </a>
 
                 <hr class="border-secondary opacity-25 mx-3 my-2">
 
@@ -152,7 +168,7 @@
         <header class="topbar d-flex justify-content-between align-items-center">
             <div>
                 <h1 class="h5 fw-bold mb-0" style="color: var(--archata-green);">
-                    @yield('page-title', 'Dashboard Admin')
+                    @yield('page-title', $__env->hasSection('page_title') ? $__env->yieldContent('page_title') : 'Dashboard Admin')
                 </h1>
             </div>
             <div class="d-flex align-items-center gap-3">

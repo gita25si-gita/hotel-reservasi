@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\PointHistory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -45,6 +46,23 @@ class BookingController extends Controller
         ]);
 
         $booking->update(['status' => $validated['status']]);
+
+        // Poin reward otomatis setelah check-out (1 poin per Rp10.000), hanya sekali per reservasi
+        if ($validated['status'] === 'Selesai' && $booking->user_id) {
+            $sudahAda = PointHistory::where('booking_id', $booking->id)->where('tipe', 'masuk')->exists();
+            $poin = intdiv((int) $booking->total, 10000);
+
+            if (! $sudahAda && $poin > 0) {
+                PointHistory::create([
+                    'user_id' => $booking->user_id,
+                    'booking_id' => $booking->id,
+                    'tipe' => 'masuk',
+                    'poin' => $poin,
+                    'keterangan' => "Check-out {$booking->kode_reservasi}",
+                ]);
+                $booking->user()->increment('poin', $poin);
+            }
+        }
 
         return back()->with('success', "Status reservasi {$booking->kode_reservasi} berhasil diperbarui menjadi {$validated['status']}.");
     }

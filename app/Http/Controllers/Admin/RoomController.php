@@ -13,7 +13,10 @@ class RoomController extends Controller
 {
     public function index(): View
     {
-        $rooms = Room::latest()->paginate(10);
+        $rooms = Room::withCount(['reviews as jumlah_ulasan' => fn ($q) => $q->where('is_hidden', false)])
+            ->withAvg(['reviews as rating_rata' => fn ($q) => $q->where('is_hidden', false)], 'rating')
+            ->latest()
+            ->paginate(10);
         return view('admin.rooms.index', compact('rooms'));
     }
 
@@ -59,6 +62,16 @@ class RoomController extends Controller
 
         return redirect()->route('admin.rooms.index')
             ->with('success', 'Data kamar berhasil diperbarui.');
+    }
+
+    /** Tutup kamar sementara (Perawatan) atau buka kembali (Aktif). */
+    public function toggleStatus(Room $room): RedirectResponse
+    {
+        $room->update(['is_active' => ! $room->is_active]);
+
+        return back()->with('success', $room->is_active
+            ? "Kamar {$room->nama} diaktifkan kembali dan bisa dipesan."
+            : "Kamar {$room->nama} masuk masa perawatan dan tidak bisa dipesan.");
     }
 
     public function destroy(Room $room): RedirectResponse

@@ -14,6 +14,19 @@ class Room extends Model
         return $this->hasMany(RoomImage::class)->orderBy('urutan');
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    /** Rata-rata rating dari ulasan yang tampil (dihitung otomatis). */
+    public function averageRating(): ?float
+    {
+        $avg = $this->reviews()->visible()->avg('rating');
+
+        return $avg === null ? null : round((float) $avg, 1);
+    }
+
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);

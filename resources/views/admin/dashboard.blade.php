@@ -5,69 +5,58 @@
 @section('page_subtitle', 'Ringkasan okupansi, reservasi, dan pendapatan Hotel Archata')
 
 @section('content')
-{{-- 1. Kartu Ringkasan (4 Statistik Utama) --}}
+{{-- Pilih bulan --}}
+<form method="GET" class="d-flex align-items-center gap-2 mb-3">
+    <label class="small fw-semibold text-muted mb-0">Bulan:</label>
+    <input type="month" name="bulan" value="{{ $periode->format('Y-m') }}" class="form-control form-control-sm" style="width: auto;" onchange="this.form.submit()">
+    <span class="text-muted small">{{ $periode->translatedFormat('F Y') }}</span>
+</form>
+
+{{-- 1. Kartu Ringkasan Hotel (bulan terpilih) --}}
 <div class="row g-3 mb-4">
+    @php
+        $kartuAtas = [
+            ['Reservasi', $kartu['reservasi'], 'check-in bulan ini', 'bi-calendar2-check'],
+            ['Pendapatan', 'Rp ' . number_format($kartu['pendapatan'], 0, ',', '.'), 'terkonfirmasi / selesai', 'bi-cash-coin'],
+            ['Rating Rata-rata', $kartu['rating'] ?? '-', 'dari ulasan tamu', 'bi-star-fill'],
+            ['Poin Dibagikan', number_format($kartu['poin'], 0, ',', '.'), 'poin reward masuk', 'bi-gift'],
+        ];
+    @endphp
+    @foreach($kartuAtas as [$judul, $nilai, $ket, $ikon])
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="card card-archata p-3 h-100 shadow-sm">
             <div class="d-flex justify-content-between align-items-start">
                 <div>
-                    <div class="text-muted small text-uppercase fw-semibold">Total Tipe Kamar</div>
-                    <div class="fs-2 fw-bold mt-1" style="color: var(--archata-green);">{{ $ringkasan['total_kamar'] }}</div>
-                    <small class="text-muted">Kamar terdaftar di sistem</small>
+                    <div class="text-muted small text-uppercase fw-semibold">{{ $judul }}</div>
+                    <div class="fs-3 fw-bold mt-1" style="color: var(--archata-green);">{{ $nilai }}</div>
+                    <small class="text-muted">{{ $ket }}</small>
                 </div>
                 <span class="badge rounded-3 p-2" style="background-color: var(--archata-green); color: var(--archata-gold);">
-                    <i class="bi bi-door-open fs-4"></i>
+                    <i class="bi {{ $ikon }} fs-4"></i>
                 </span>
             </div>
         </div>
     </div>
+    @endforeach
+</div>
 
-    <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card card-archata p-3 h-100 shadow-sm">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="text-muted small text-uppercase fw-semibold">Total Tamu Terdaftar</div>
-                    <div class="fs-2 fw-bold mt-1" style="color: var(--archata-green);">{{ $ringkasan['total_tamu'] }}</div>
-                    <small class="text-muted">Akun role tamu aktif</small>
-                </div>
-                <span class="badge rounded-3 p-2" style="background-color: var(--archata-green); color: var(--archata-gold);">
-                    <i class="bi bi-people fs-4"></i>
-                </span>
-            </div>
-        </div>
+{{-- Ulasan terbaru --}}
+<div class="card card-archata p-4 mb-4 shadow-sm">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0" style="color: var(--archata-green);">Ulasan Tamu Terbaru</h2>
+        <a href="{{ route('admin.reviews.index') }}" class="btn btn-sm btn-outline-secondary">Kelola Ulasan</a>
     </div>
-
-    <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card card-archata p-3 h-100 shadow-sm">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="text-muted small text-uppercase fw-semibold">Menunggu Verifikasi</div>
-                    <div class="fs-2 fw-bold mt-1 text-warning">{{ $ringkasan['menunggu_verifikasi'] }}</div>
-                    <small class="text-muted">Bukti bayar perlu dicek</small>
-                </div>
-                <span class="badge rounded-3 p-2 bg-warning-subtle text-warning-emphasis">
-                    <i class="bi bi-hourglass-split fs-4"></i>
-                </span>
+    @forelse($ulasanTerbaru as $u)
+        <div class="border-bottom py-2">
+            <div class="d-flex justify-content-between">
+                <span class="fw-semibold">{{ $u->user->name ?? 'Tamu' }} <small class="text-muted fw-normal">&bull; {{ $u->room->nama ?? '-' }}</small></span>
+                <span style="color: var(--archata-gold);">{{ str_repeat('★', $u->rating) }}{{ str_repeat('☆', 5 - $u->rating) }}</span>
             </div>
+            <small class="text-muted">{{ \Illuminate\Support\Str::limit($u->komentar, 120) }}</small>
         </div>
-    </div>
-
-    <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card card-archata p-3 h-100 shadow-sm">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="text-muted small text-uppercase fw-semibold">Pendapatan Bulan Ini</div>
-                    <div class="fs-4 fw-bold mt-1" style="color: var(--archata-green);">
-                        Rp {{ number_format($ringkasan['pendapatan_bulan_ini'], 0, ',', '.') }}
-                    </div>
-                    <small class="text-muted">Status Terkonfirmasi / Selesai</small>
-                </div>
-                <span class="badge rounded-3 p-2" style="background-color: var(--archata-gold); color: var(--archata-green);">
-                    <i class="bi bi-cash-coin fs-4"></i>
-                </span>
-            </div>
-        </div>
-    </div>
+    @empty
+        <div class="text-muted small">Belum ada ulasan.</div>
+    @endforelse
 </div>
 
 {{-- 2. Dua Laporan Query Builder (Pertemuan 9) --}}

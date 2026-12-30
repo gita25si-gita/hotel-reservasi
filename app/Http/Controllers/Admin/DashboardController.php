@@ -4,8 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\PointHistory;
+use App\Models\Review;
 use App\Models\Room;
 use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -15,8 +19,11 @@ class DashboardController extends Controller
      * Menggabungkan Eloquent untuk data relasional (reservasi terbaru) dan
      * Laravel Query Builder (DB::table + groupBy, sum, count) untuk laporan statistik.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $request->validate(['bulan' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/']]);
+        $periode = Carbon::createFromFormat('Y-m-d', ($request->input('bulan') ?: now()->format('Y-m')) . '-01')->startOfMonth();
+
         // 1. Data Kartu Ringkasan
         $totalKamar = Room::count();
         $totalTamu = User::where('role', 'tamu')->count();
@@ -30,6 +37,17 @@ class DashboardController extends Controller
             ->whereYear('created_at', now()->year)
             ->whereMonth('created_at', now()->month)
             ->sum('total');
+
+        // Kartu ringkasan bulan terpilih (sesuai proposal)
+        $bulanQuery = fn () => Booking::whereYear('check_in', $periode->year)->whereMonth('check_in', $periode->month);
+        $ratingBulan = Review::visible()->whereYear('created_at', $periode->year)->whereMonth('created_at', $periode->month)->avg('rating');
+        $kartu = [
+            'reservasi' => $bulanQuery()->count(),
+            'pendapatan' => (int) $bulanQuery()->whereIn('status', ['Terkonfirmasi', 'Selesai'])->sum('total'),
+            'rating' => $ratingBulan ? round((float) $ratingBulan, 1) : null,
+            'poin' => (int) PointHistory::where('tipe', 'masuk')->whereYear('created_at', $periode->year)->whereMonth('created_at', $periode->month)->sum('poin'),
+        ];
+        $ulasanTerbaru = Review::with(['user', 'room'])->latest()->take(3)->get();
 
         $ringkasan = [
             'total_kamar' => $totalKamar,
@@ -80,7 +98,10 @@ class DashboardController extends Controller
             'ringkasan',
             'laporanPerBulan',
             'laporanPerKamar',
-            'reservasiTerbaru'
+            'reservasiTerbaru',
+            'periode',
+            'kartu',
+            'ulasanTerbaru'
         ));
     }
 }
