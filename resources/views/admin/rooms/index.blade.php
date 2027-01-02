@@ -16,6 +16,7 @@
         <table class="table table-hover align-middle">
             <thead class="table-light">
                 <tr>
+                    <th style="width: 90px;">Foto</th>
                     <th>Nama Kamar</th>
                     <th>Harga / Malam</th>
                     <th>Kapasitas</th>
@@ -27,6 +28,7 @@
             <tbody>
                 @forelse($rooms as $room)
                 <tr>
+                    <td><img src="{{ $room->fotoUrl() }}" alt="{{ $room->nama }}" class="rounded" style="width: 72px; height: 48px; object-fit: cover;"></td>
                     <td class="fw-semibold">{{ $room->nama }}</td>
                     <td>Rp {{ number_format($room->harga, 0, ',', '.') }}</td>
                     <td>{{ $room->kapasitas ?? '-' }}<small class="text-muted d-block">{{ $room->stok ?? '-' }} unit</small></td>
@@ -61,7 +63,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="text-center py-4 text-muted">Belum ada data kamar.</td>
+                    <td colspan="7" class="text-center py-4 text-muted">Belum ada data kamar.</td>
                 </tr>
                 @endforelse
             </tbody>

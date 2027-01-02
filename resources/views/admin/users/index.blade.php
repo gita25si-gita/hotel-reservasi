@@ -21,6 +21,11 @@
 </div>
 
 <div class="card-archata p-4">
+    <div class="d-flex justify-content-end mb-3">
+        <a href="{{ route('admin.users.create') }}" class="btn btn-archata">
+            <i class="bi bi-person-plus me-1"></i> Tambah Pengguna
+        </a>
+    </div>
     <form method="GET" class="row g-2 mb-4">
         <div class="col-md-6">
             <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Cari nama atau email...">
@@ -75,8 +80,16 @@
                     <td class="text-center">{{ $user->bookings_count }}</td>
                     <td class="text-end">{{ number_format($user->poin ?? 0, 0, ',', '.') }}</td>
                     <td><small class="text-muted">{{ $user->created_at?->translatedFormat('d M Y') }}</small></td>
-                    <td class="text-end">
+                    <td class="text-end text-nowrap">
                         <a href="{{ route('admin.users.show', $user) }}" class="btn btn-sm btn-outline-primary">Detail</a>
+                        <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        @if($user->id !== auth()->id())
+                            <form action="{{ route('admin.users.destroy', $user) }}" method="POST" class="d-inline"
+                                  onsubmit="return confirm('Hapus pengguna {{ $user->name }}? Tindakan ini tidak dapat dibatalkan.')">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                            </form>
+                        @endif
                     </td>
                 </tr>
                 @empty

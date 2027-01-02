@@ -191,16 +191,6 @@
             </thead>
             <tbody>
                 @forelse ($reservasiTerbaru as $booking)
-                    @php
-                        $badgeClass = match ($booking->status) {
-                            'Menunggu pembayaran' => 'bg-secondary',
-                            'Menunggu verifikasi' => 'bg-warning text-dark',
-                            'Terkonfirmasi' => 'bg-primary',
-                            'Selesai' => 'bg-success',
-                            'Ditolak', 'Dibatalkan' => 'bg-danger',
-                            default => 'bg-dark',
-                        };
-                    @endphp
                     <tr>
                         <td class="fw-semibold font-monospace small">{{ $booking->kode_reservasi }}</td>
                         <td>
@@ -214,7 +204,7 @@
                         </td>
                         <td class="text-end fw-semibold">Rp {{ number_format($booking->total, 0, ',', '.') }}</td>
                         <td class="text-center">
-                            <span class="badge {{ $badgeClass }}">{{ $booking->status }}</span>
+                            @include('partials.status-badge', ['booking' => $booking])
                         </td>
                         <td class="text-end">
                             <a href="{{ route('admin.bookings.index', ['search' => $booking->kode_reservasi]) }}"

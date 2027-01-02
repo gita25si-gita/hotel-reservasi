@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="card-archata p-4" style="max-width: 700px;">
-    <form action="{{ route('admin.rooms.update', $room) }}" method="POST">
+    <form action="{{ route('admin.rooms.update', $room) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
         <div class="mb-3">
@@ -40,6 +40,17 @@
                 <input type="text" name="ukuran" class="form-control" value="{{ old('ukuran', $room->ukuran) }}" placeholder="36 m²">
             </div>
         </div>
+        <div class="mb-3">
+            <label class="form-label">Foto Utama Kamar</label>
+            <input type="file" name="foto" accept="image/png,image/jpeg,image/webp"
+                   class="form-control @error('foto') is-invalid @enderror" onchange="pratinjauFoto(this)">
+            @error('foto')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            <small class="text-muted">Format JPG, PNG, atau WEBP. Maksimal 2MB.</small>
+            <div class="mt-2">
+                <img id="pratinjau-foto" src="{{ $room->fotoUrl() }}" alt="Pratinjau foto"
+                     class="rounded border" style="max-height: 180px; ">
+            </div>
+        </div>
         <div class="mb-4">
             <label class="form-label">Deskripsi</label>
             <textarea name="deskripsi" rows="4" class="form-control">{{ old('deskripsi', $room->deskripsi) }}</textarea>
@@ -50,4 +61,14 @@
         </div>
     </form>
 </div>
+
+<script>
+    function pratinjauFoto(input) {
+        const img = document.getElementById('pratinjau-foto');
+        if (input.files && input.files[0]) {
+            img.src = URL.createObjectURL(input.files[0]);
+            img.style.display = 'block';
+        }
+    }
+</script>
 @endsection

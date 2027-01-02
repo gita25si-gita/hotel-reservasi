@@ -58,7 +58,7 @@
                     </td>
                     <td class="fw-semibold">Rp {{ number_format($booking->total, 0, ',', '.') }}</td>
                     <td>
-                        <span class="badge {{ $booking->badgeClass() }}">{{ $booking->status }}</span>
+                        @include('partials.status-badge', ['booking' => $booking])
                     </td>
                     <td class="text-end">
                         @if($booking->status === 'Menunggu verifikasi')

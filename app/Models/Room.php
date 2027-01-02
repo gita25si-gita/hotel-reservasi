@@ -4,10 +4,23 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Room extends Model
 {
     protected $guarded = ['id'];
+
+    /** URL foto utama kamar (mendukung path lama "img/..." maupun "assets/img/..." dan "storage/..."). */
+    public function fotoUrl(): string
+    {
+        $path = ltrim($this->foto_utama ?: 'assets/img/room-1.jpg', '/');
+
+        if (! Str::startsWith($path, ['assets/', 'storage/'])) {
+            $path = 'assets/' . (Str::startsWith($path, 'img/') ? $path : 'img/' . $path);
+        }
+
+        return asset($path);
+    }
 
     public function images(): HasMany
     {

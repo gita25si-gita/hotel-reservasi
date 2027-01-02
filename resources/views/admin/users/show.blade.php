@@ -4,9 +4,14 @@
 @section('page-title', 'Detail Pengguna')
 
 @section('content')
-<a href="{{ route('admin.users.index') }}" class="btn btn-sm btn-outline-secondary mb-3">
-    <i class="bi bi-arrow-left me-1"></i> Kembali
-</a>
+<div class="d-flex gap-2 mb-3">
+    <a href="{{ route('admin.users.index') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Kembali
+    </a>
+    <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-sm btn-archata">
+        <i class="bi bi-pencil me-1"></i> Edit Pengguna
+    </a>
+</div>
 
 <div class="row g-4">
     <div class="col-lg-4">

@@ -71,7 +71,6 @@ Route::middleware(['auth', 'admin'])
         Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');
 
         // Pengguna
-        Route::get('users', [UserController::class, 'index'])->name('users.index');
-        Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
         Route::patch('users/{user}/role', [UserController::class, 'updateRole'])->name('users.updateRole');
+        Route::resource('users', UserController::class);    
     });

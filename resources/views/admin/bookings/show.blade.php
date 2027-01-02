@@ -16,7 +16,7 @@
                     <h5 class="fw-bold mb-0">{{ $booking->kode_reservasi }}</h5>
                     <small class="text-muted">Dibuat {{ $booking->created_at?->translatedFormat('d M Y H:i') }}</small>
                 </div>
-                <span class="badge {{ $booking->badgeClass() }} fs-6">{{ $booking->status }}</span>
+                @include('partials.status-badge', ['booking' => $booking, 'besar' => true])
             </div>
             <dl class="row mb-0">
                 <dt class="col-sm-4">Nama tamu</dt><dd class="col-sm-8">{{ $booking->nama_tamu }}</dd>
