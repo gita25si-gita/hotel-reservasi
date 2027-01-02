@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use App\Notifications\ReservasiDibuat;
+use App\Notifications\StatusReservasiBerubah;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification as NotificationFacade;
+use Throwable;
 
 class Booking extends Model
 {
@@ -72,20 +78,95 @@ class Booking extends Model
      */
     public static function syncStatuses(): void
     {
-        static::where('status', 'Menunggu pembayaran')
+        static::with(['user', 'room', 'addons'])
+            ->where('status', 'Menunggu pembayaran')
             ->whereNotNull('batas_bayar')
             ->where('batas_bayar', '<', now())
-            ->update(['status' => 'Dibatalkan']);
+            ->get()
+            ->each(function (Booking $booking) {
+                $berubah = static::where('id', $booking->id)
+                    ->where('status', 'Menunggu pembayaran')
+                    ->update(['status' => 'Dibatalkan']);
 
-        static::where('status', 'Terkonfirmasi')
+                if ($berubah === 1) {
+                    $booking->status = 'Dibatalkan';
+                    $booking->kirimNotifikasiStatus('Dibatalkan', 'Menunggu pembayaran');
+                }
+            });
+
+        static::with(['user', 'room', 'addons'])
+            ->where('status', 'Terkonfirmasi')
             ->whereDate('check_out', '<=', now()->toDateString())
             ->get()
             ->each(function (Booking $booking) {
-                DB::transaction(function () use ($booking) {
-                    $booking->update(['status' => 'Selesai']);
-                    $booking->berikanPoin();
+                $berubah = DB::transaction(function () use ($booking) {
+                    $affected = static::where('id', $booking->id)
+                        ->where('status', 'Terkonfirmasi')
+                        ->update(['status' => 'Selesai']);
+
+                    if ($affected === 1) {
+                        $booking->status = 'Selesai';
+                        $booking->berikanPoin();
+                    }
+
+                    return $affected;
                 });
+
+                if ($berubah === 1) {
+                    $booking->kirimNotifikasiStatus('Selesai', 'Terkonfirmasi');
+                }
             });
+    }
+
+    public function kirimNotifikasiDibuat(): void
+    {
+        $this->kirimNotifikasi(new ReservasiDibuat($this));
+    }
+
+    public function kirimNotifikasiStatus(string $statusBaru, ?string $statusSebelumnya = null): void
+    {
+        $this->kirimNotifikasi(new StatusReservasiBerubah($this, $statusBaru, $statusSebelumnya));
+    }
+
+    /**
+     * Kirim notifikasi email ke pemilik reservasi ($booking->user) atau fallback ke bookings.email.
+     * Kegagalan email dicatat ke log dan tidak menggagalkan transaksi reservasi/verifikasi.
+     */
+    protected function kirimNotifikasi(Notification $notification): bool
+    {
+        try {
+            $this->loadMissing(['user', 'room', 'addons']);
+
+            if ($this->user && filled($this->user->email)) {
+                $this->user->notify($notification);
+
+                return true;
+            }
+
+            if (filled($this->email)) {
+                NotificationFacade::route('mail', $this->email)->notify($notification);
+
+                return true;
+            }
+
+            Log::warning('Notifikasi reservasi dilewati karena alamat email tidak tersedia', [
+                'booking_id' => $this->id,
+                'kode_reservasi' => $this->kode_reservasi,
+                'notification' => $notification::class,
+            ]);
+
+            return false;
+        } catch (Throwable $e) {
+            Log::warning('Gagal mengirim email notifikasi reservasi', [
+                'booking_id' => $this->id,
+                'kode_reservasi' => $this->kode_reservasi,
+                'notification' => $notification::class,
+                'exception' => $e::class,
+                'message' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
     }
 
     /** 1 poin per Rp10.000, hanya sekali per reservasi. */

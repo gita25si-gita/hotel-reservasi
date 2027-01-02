@@ -150,6 +150,8 @@ class BookingController extends Controller
             return $booking;
         });
 
+        $booking->kirimNotifikasiDibuat();
+
         return redirect()->route('booking.pembayaran', ['kode' => $booking->kode_reservasi]);
     }
 
@@ -194,11 +196,23 @@ class BookingController extends Controller
         $namaFile = $booking->kode_reservasi . '_' . time() . '.' . $file->getClientOriginalExtension();
         $file->move(public_path('assets/bukti_bayar'), $namaFile);
 
-        // Status berubah otomatis: bukti terunggah -> menunggu verifikasi admin
-        $booking->update([
-            'bukti_bayar' => $namaFile,
-            'status'      => 'Menunggu verifikasi',
-        ]);
+        // Status berubah otomatis: bukti terunggah -> menunggu verifikasi admin (atomik agar tidak mengirim email ganda)
+        $statusLama = $booking->status;
+        $berubah = Booking::where('id', $booking->id)
+            ->whereIn('status', ['Menunggu pembayaran', 'Ditolak'])
+            ->update([
+                'bukti_bayar' => $namaFile,
+                'status'      => 'Menunggu verifikasi',
+            ]);
+
+        if ($berubah !== 1) {
+            return redirect()->route('booking.riwayat')
+                ->with('galat', 'Reservasi ini tidak dapat menerima bukti pembayaran lagi (mungkin sudah lewat batas bayar).');
+        }
+
+        $booking->bukti_bayar = $namaFile;
+        $booking->status = 'Menunggu verifikasi';
+        $booking->kirimNotifikasiStatus('Menunggu verifikasi', $statusLama);
 
         return redirect()->route('booking.riwayat')->with(
             'sukses',

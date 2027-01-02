@@ -57,7 +57,18 @@ class BookingController extends Controller
         }
 
         $terima = $validated['aksi'] === 'terima';
-        $booking->update(['status' => $terima ? 'Terkonfirmasi' : 'Ditolak']);
+        $statusBaru = $terima ? 'Terkonfirmasi' : 'Ditolak';
+
+        $berubah = Booking::where('id', $booking->id)
+            ->where('status', 'Menunggu verifikasi')
+            ->update(['status' => $statusBaru]);
+
+        if ($berubah !== 1) {
+            return back()->with('error', "Reservasi {$booking->kode_reservasi} tidak sedang menunggu verifikasi.");
+        }
+
+        $booking->status = $statusBaru;
+        $booking->kirimNotifikasiStatus($statusBaru, 'Menunggu verifikasi');
 
         return back()->with('success', $terima
             ? "Pembayaran {$booking->kode_reservasi} diverifikasi. Reservasi terkonfirmasi."
